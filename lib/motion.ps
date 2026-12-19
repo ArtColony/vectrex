@@ -1,0 +1,28 @@
+% Continuous envelopes and frequency trajectories for pure psanim scenes.
+VX begin
+/vx.mix { exch 2 index sub mul add } bind def
+/vx.cue { 1 index sub vx.time 3 -1 roll sub exch div 0 max 1 min dup dup mul exch 2 mul 3 exch sub mul } bind def
+% Samples in equal time, grouped in short runs. Travel length divided by
+% nominal distance determines local speed. Reuse shared endpoints.
+/vx.wave {
+  20 dict begin /v.cap 0 def
+    /v.point exch def /v.stride exch def /v.count exch def
+    /v.original v.speed def
+    /v.sx 0 v.point /v.sy exch def def
+    0 8 v.count 1 sub {
+      /v.k exch def /v.arc 0 def
+      newpath v.sx v.sy moveto
+      /v.m v.count v.k sub 8 min def
+      1 1 v.m {
+        v.k add v.count div v.point
+        /v.ty exch def /v.tx exch def
+        /v.arc v.arc v.tx v.sx sub v.ty v.sy sub v.dist add def
+        /v.sx v.tx def /v.sy v.ty def v.sx v.sy lineto
+      } for
+      v.arc v.m div v.stride div .23 max 3 min v.original mul .05 max 20 min vx.speed
+      vx.path
+    } for
+    v.original vx.speed
+  end
+} bind def
+end

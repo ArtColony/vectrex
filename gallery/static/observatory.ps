@@ -1,0 +1,70 @@
+%!PS
+<< /PageSize [1200 800] >> setpagedevice
+(lib/vectrex.ps) run
+/scope << /Size [1200 800] /Width 1.31 /Budget 73000 /Halo .86 /Glass .86 >> {
+  314 srand /rnd { rand 2147483647 div } def
+  /ring { 0 0 3 -1 roll 0 360 arc closepath vx.path } def
+  /oval { gsave 1 exch scale ring grestore } def
+  416 403 translate
+  .33 vx.power 337 ring 318 ring 302 ring
+  0 3 357 {
+    /a exch def gsave a rotate
+      a 15 mod 0 eq { .84 vx.power 303 } { .35 vx.power 312 } ifelse
+      0 moveto 318 0 lineto vx.path
+    grestore
+  } for
+  .57 vx.power -354 0 -290 0 vx.line 290 0 360 0 vx.line
+  0 290 0 360 vx.line 0 -354 0 -290 vx.line
+  0 30 330 {
+    /a exch def gsave a rotate 368 0 translate a neg rotate
+      -9 -4 9 a 4 string cvs vx.text grestore
+  } for
+  120 {
+    /rr rnd 126 mul 165 add def /aa rnd 360 mul def
+    rnd .6 mul .16 add vx.power rr aa cos mul rr aa sin mul rnd vx.dwell
+  } repeat
+  gsave 34 rotate .32 vx.power 290 .68 oval 274 .42 oval
+    1.6 vx.power 0 197 3 vx.dwell 0 197 8 0 360 arc vx.path
+  grestore
+  gsave -16 rotate
+    1.16 vx.power 149 ring
+    .4 vx.power
+    -75 15 75 {
+      /a exch def /x a cos 149 mul def /y a sin 149 mul def
+      x neg y moveto x -.64 mul y 18 sub x .64 mul y 18 sub x y curveto vx.path
+    } for
+    -75 15 75 {
+      /a exch def /x a sin 198 mul def
+      0 149 moveto x 103 x -103 0 -149 curveto vx.path
+    } for
+    .93 vx.power 0 0 151 15 166 arc vx.path
+    1 .245 scale
+    [178 183 186 202 212 222 226 231 250 254 262] {
+      /r exch def rnd .6 mul .48 add vx.power
+      0 0 r /a0 r dup mul 21025 sub sqrt 145 atan def 180 a0 sub 360 a0 add arc vx.path
+    } forall
+  grestore
+  1 vx.power 175 214 moveto 242 280 lineto 392 280 lineto vx.path
+  175 214 2 vx.dwell
+  412 287 10 (NORTH ARRAY   /   02) vx.text
+  411 224 34 (MIRA  B) vx.text
+  .49 vx.power 411 187 12 (SATELLITE EPHEMERIS) vx.text
+  411 160 705 160 vx.line
+  .93 vx.power 411 111 13 (RA    03  37  12.8) vx.text
+  411 71 13 (DEC   +17  41  09) vx.text
+  411 31 13 (R     04.57   AU) vx.text
+  .53 vx.power 411 -9 705 -9 vx.line
+  411 -49 10 (OCCULTATION    /    60 S) vx.text
+  .28 vx.power
+  0 1 10 { /i exch def 411 i 29 mul add -185 moveto 0 106 rlineto } for
+  -185 26 -80 { /y exch def 411 y moveto 290 0 rlineto } for vx.path
+  1 vx.power
+  0 1 145 { /i exch def
+    411 i 2 mul add -98 i 63 sub abs 20 lt { 69 sub } if
+    rnd 10 mul sub i 24 mul sin 3 mul add i 0 eq { moveto } { lineto } ifelse
+  } for vx.path
+  .62 vx.power 411 -227 11 (UT   21:13:08   +   0.09) vx.text
+  411 -272 705 -272 vx.line
+  1 vx.power 411 -313 12 (03   /   LOCKED) vx.text
+} vx.render
+showpage

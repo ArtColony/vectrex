@@ -1,0 +1,43 @@
+[
+  {
+    "id":"first-light", "title":"First Light", "profile":"Mono CRT", "author":"ArtColony",
+    "description":"Vesper 7 crosses into daylight. Follow the curve of its orbit past the twin collectors to the bright rim of a distant world.",
+    "source":"gallery/static/first-light.ps", "image":"first-light.png", "size":[1200,800], "seed":71, "parameters":{"stars":115,"width":1.23,"exposure":1.16}
+  },
+  {
+    "id":"observatory", "title":"Vector Observatory", "profile":"Green X–Y", "author":"ArtColony",
+    "description":"A moon slips behind the rings of an imaginary planet. The dip in the lower trace marks the interval without light.",
+    "source":"gallery/static/observatory.ps", "image":"observatory.png", "size":[1200,800], "seed":71, "parameters":{"stars":314,"width":1.31,"budget":73000}
+  },
+  {
+    "id":"depths", "title":"Chromatic Depths", "profile":"Colour CRT", "author":"ArtColony",
+    "description":"Five seams turn through a wire throat. Each successive rib draws closer to the little white eye at the end.",
+    "source":"gallery/static/depths.ps", "image":"depths.png", "size":[1200,800], "seed":71, "parameters":{"stars":83,"width":1.32,"budget":115000}
+  },
+  {
+    "id":"xy", "title":"XY Dream", "profile":"Green X–Y", "author":"ArtColony",
+    "description":"A pair of oscillators folds a single green thread into knots. Look for the brighter turns where the spot slows down.",
+    "source":"gallery/animated/xy.ps", "image":"xy-poster.png", "video":"xy.mp4", "poster":1.3, "duration":10, "fps":30, "size":[960,640], "seed":71, "parameters":{"samples":5,"step":0.012}
+  },
+  {
+    "id":"approach", "title":"Approach", "profile":"Mono CRT", "author":"ArtColony",
+    "description":"Oriole descends across the Borealis ridge. The mast swings upright, the exhaust dwindles and both feet settle on pad B-2.",
+    "source":"gallery/animated/approach.ps", "image":"approach-poster.png", "video":"approach.mp4", "poster":3, "duration":12, "fps":30, "size":[960,640], "seed":71, "parameters":{"terrain":233,"touchdown":9}
+  },
+  {
+    "id":"garden", "title":"Signal Garden", "profile":"Laser projection", "author":"ArtColony",
+    "description":"A cyan figure gives way to a trio of flowers. Bass swells stretch the petals and bell attacks light their tips. Original synthesized score.",
+    "source":"gallery/animated/garden.ps", "image":"garden-poster.png", "video":"garden.mp4", "poster":9.1, "duration":12, "fps":30, "size":[960,640], "seed":71, "parameters":{"tempo":120,"rate":48000},
+    "audio":{"source":"gallery/audio/score.py", "license":"Original ArtColony score, license pending"}
+  },
+  {
+    "id":"alphabet", "title":"The Alphabet in Light", "profile":"Colour CRT", "author":"ArtColony",
+    "description":"Relay Nine takes the shortest route through each letter. Compare its strokes with the double contours of two familiar print faces.",
+    "source":"gallery/static/alphabet.ps", "image":"alphabet.png", "size":[1200,800], "seed":71, "parameters":{"width":1.3,"budget":68000}
+  },
+  {
+    "id":"machines", "title":"Four Machines", "profile":"Calibration", "author":"ArtColony",
+    "description":"One test pattern, four instruments. Compare the crossings, the blank jump, and the widening sequence of repeated strokes.",
+    "source":"gallery/static/machines.ps", "image":"machines.png", "size":[1200,800], "seed":71, "parameters":{"panel":[600,400],"exposure":1.25}
+  }
+]

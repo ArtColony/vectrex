@@ -113,7 +113,7 @@ VX begin
 } bind def
 /v.queue {
   v.num 8192 lt v.check
-  v.q v.num [ 4 -1 roll v.power mul v.speed sqrt div v.ink v.weight v.cost false upath ] put
+  v.q v.num [ 4 -1 roll v.power mul v.speed sqrt div v.ink v.weight v.cost v.cap false upath ] put
   /v.num v.num 1 add store
 } bind def
 /vx.path {
@@ -143,8 +143,10 @@ VX begin
 /vx.power { dup 0 ge 1 index 8 le and v.check /v.power exch store } bind def
 /vx.speed { dup .05 ge 1 index 20 le and v.check /v.speed exch store } bind def
 /vx.weight { dup .1 ge 1 index 6 le and v.check /v.weight exch store } bind def
+/vx.channels { v.c /Palette get length } bind def
 /vx.color { v.c /Palette get exch get /v.ink exch store } bind def
 /vx.rgb { dup v.rgb /v.ink exch store } bind def
+/vx.oldest { v.age v.c /Samples get 1 sub v.c /Step get mul eq } bind def
 /vx.time { v.t } bind def
 /v.fade { v.age neg exch div 2.718281828 exch exp } bind def
 /v.decay { v.c begin Fast v.fade 1 Tail sub mul Slow v.fade Tail mul add end } bind def
@@ -152,7 +154,7 @@ VX begin
   96 dict begin
     /v.age exch def /v.t v.c /Time get v.age sub def
     /v.q 8192 array def /v.num 0 def /v.cost 0 def
-    /v.px 0 def /v.py 0 def /v.power 1 def /v.weight 1 def
+    /v.cap 1 def /v.px 0 def /v.py 0 def /v.power 1 def /v.weight 1 def
     /v.speed v.c /Speed get def /v.round v.c /Corner get def
     /v.leak v.c /Retrace get def /v.kick v.c /Kick get def 0 vx.color
     gsave newpath 100 dict begin v.scene end grestore
@@ -162,7 +164,7 @@ VX begin
     /v.phase v.t Hz mul 360 mul Seed add def
     1 setlinecap 1 setlinejoin
     0 1 v.num 1 sub {
-      v.q exch get aload pop /v.geom exch def /v.at exch def
+      v.q exch get aload pop /v.geom exch def setlinecap /v.at exch def
       /v.wt exch Width mul def /v.tint exch def
       /v.e exch v.gain mul
         v.phase v.at Budget div 360 mul sub sin Ripple mul v.load 1 min mul 1 add mul
@@ -213,3 +215,4 @@ end
   { cleartomark restore v.rng srand end end } ifelse
 } bind def
 (lib/relay.ps) run
+(lib/motion.ps) run

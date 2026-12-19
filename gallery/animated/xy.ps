@@ -1,0 +1,25 @@
+%!PS
+<< /Size [960 640] /Duration 10 /FPS 30 /Loop true /Title (XY Dream) >> animation
+(lib/vectrex.ps) run
+/scene {
+  /scope << /Time now /Samples 5 /Step .012 /Slow .092 /Tail now 36 mul sin .13 mul .29 add
+            /Width 1.95 /Exposure 1.31 /Glass 1.38 /Budget 11000 /Jitter .08 >> {
+    480 320 translate
+    vx.oldest {
+      gsave .14 .22 .20 setrgbcolor .7 setlinewidth
+      -420 60 420 { dup -270 moveto 270 lineto } for
+      -240 60 240 { dup -420 exch moveto 420 exch lineto } for
+      -420 12 420 { dup -4 moveto 4 lineto } for
+      -264 12 264 { dup -4 exch moveto 4 exch lineto } for stroke grestore
+    } if
+    /ph vx.time 36 mul def
+    /blend ph cos .5 mul .5 add def
+    /lag ph 2 mul sin 22 mul def
+    560 9 {
+      /a exch 360 mul def
+      a 3 mul ph add lag add sin 335 mul a 5 mul ph sub sin 45 mul add
+      a 2 mul sin a 4 mul ph sub sin blend vx.mix 216 mul
+        a 3 mul ph 2 mul sub cos 33 mul add
+    } vx.wave
+  } vx.render
+} def

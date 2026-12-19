@@ -1,0 +1,91 @@
+%!PS
+<< /Size [960 640] /Duration 12 /FPS 30 /Title (Approach) >> animation
+(lib/vectrex.ps) run
+/terrain {
+  /rnd { rand 2147483647 div } def
+  233 srand
+  60 {
+    /sx rnd 980 mul pan .12 mul sub def /sy rnd 330 mul 202 add def
+    rnd .58 mul .17 add vx.power sx sy rnd vx.dwell
+  } repeat
+  gsave 747 pan .2 mul sub 424 translate 18 rotate
+    .56 vx.power 0 0 63 0 360 arc vx.path
+    1.14 vx.power 0 0 62 88 265 arc vx.path
+    0 62 moveto -37 37 -37 -37 0 -62 curveto vx.path
+    .38 vx.power -63 -2 moveto -51 -2 lineto -44 -10 lineto -33 -11 lineto vx.path
+    -53 33 moveto -32 30 lineto -23 21 lineto vx.path
+  grestore
+  gsave pan -.55 mul 0 translate
+    .43 vx.power -10 153 moveto
+    0 8 1200 {
+      /u exch def u 159 u 2.1 mul sin 14 mul add u .82 mul sin 30 mul add
+      u .34 mul cos 45 mul add rnd 12 mul add lineto
+    } for vx.path
+
+  grestore
+  gsave pan neg 0 translate
+    /rock { dup 713 sub abs 94 le { pop 110 }
+      { /u exch def u 2.8 mul sin 16 mul u .86 mul cos 23 mul add 110 add u 39 mul sin 8 mul add } ifelse } def
+    .88 vx.power 0 80 moveto 0 8 1200 { dup rock lineto } for vx.path
+    .41 vx.power 0 8 1200 {
+      dup rock moveto rnd 10 mul rnd 15 mul .5 add neg rlineto
+    } for vx.path
+    1 vx.power 638 110 789 110 vx.line
+    2 {
+      637 111 637 151 vx.line 637 151 1.2 vx.dwell
+      1426 0 translate -1 1 scale
+    } repeat
+    .74 vx.power 688 65 12 (B - 2) vx.text
+  grestore
+} def
+/probe {
+  gsave cx cy translate 9 1 t 6 div 1 min sub mul neg rotate
+    1.2 vx.power 0 1 2 {
+      /i exch def gsave 0 i 9 mul 5 add translate 1 .47 scale 0 0 26 i 3 mul sub 0 360 arc vx.path grestore
+    } for
+    -32 -12 moveto -19 31 lineto 0 50 lineto 19 31 lineto 32 -12 lineto closepath vx.path
+    -18 20 moveto 0 37 lineto 18 20 lineto 13 6 lineto -13 6 lineto closepath vx.path
+    0 51 0 70 vx.line 0 70 2 vx.dwell
+    .8 vx.power -29 -3 29 -3 vx.line -34 -15 34 -15 vx.line
+    2 {
+      26 -8 moveto 41 -21 lineto 53 -53 lineto 15 -15 lineto vx.path
+      47 -53 60 -53 vx.line 40 -21 1 vx.dwell
+      14 -16 moveto 8 -22 lineto 14 -29 lineto 0 -29 lineto vx.path
+      23 14 moveto 39 7 lineto 39 -6 lineto 29 -6 lineto vx.path
+      -1 1 scale
+    } repeat
+    t 9 lt {
+      /flame t 387 mul sin 6 mul 24 add 1 8.4 9 vx.cue sub mul def
+      -3 1 3 {
+        /j exch def 1 j abs .2 mul sub vx.power
+        j 2 mul -31 moveto j 4 mul t 500 mul cos 2 mul add
+        -31 flame 1 j abs .16 mul sub mul sub lineto vx.path
+      } for
+    } if
+  grestore
+} def
+/scene {
+  /mono << /Time now /Samples 2 /Step .024 /Exposure 1.4 /Width 1.35 /Budget 30000 >> {
+    /t vx.time 0 max def /f 1 t 9 div 1 min sub def
+    /pan 190 0 7 vx.cue mul def /cx 239 523 0 7.6 vx.cue vx.mix def
+    /alt f 1.44 exp 311 mul def /cy alt 163 add def
+    terrain probe
+    7.3 9 vx.cue 9 10.15 vx.cue sub /dust exch def
+    dust 0 gt {
+      1 1 22 {
+        /i exch def /q t 1.56 mul i .326 mul add dup floor sub def
+        /x 523 q 118 mul i 2 mod 2 mul 1 sub mul add def
+        dust 1 q sub mul .63 mul vx.power x 111 q 180 mul sin i 5 mod 3 mul mul add .5 vx.dwell
+      } for
+    } if
+    1 vx.power 46 575 15 (ORIOLE   /   03) vx.text
+    413 575 13 t 9 lt { (DESCENT) } { (TOUCHDOWN) } ifelse vx.text
+    724 575 13 (ALT) vx.text
+    785 575 17 alt round cvi 4 string cvs vx.text 854 575 13 (M) vx.text
+    .58 vx.power 46 554 910 554 vx.line
+    0 1 20 { /i exch def 899 163 i 15.55 mul add moveto i 5 mod 0 eq { 13 } { 6 } ifelse 0 rlineto } for vx.path
+    1 vx.power 878 cy 892 cy vx.line 892 cy 1.5 vx.dwell
+    46 40 11 (GROUND    /   BOREALIS) vx.text
+    716 40 11 t 9 lt { (ENGINE    /    ON) } { (ENGINE    /   OFF) } ifelse vx.text
+  } vx.render
+} def

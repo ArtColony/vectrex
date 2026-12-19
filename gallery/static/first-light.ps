@@ -1,0 +1,92 @@
+%!PS
+<< /PageSize [1200 800] >> setpagedevice
+(lib/vectrex.ps) run
+/mono << /Size [1200 800] /Width 1.23 /Budget 49000 /Exposure 1.16 /Halo 1.21 >> {
+  115 srand /rnd { rand 2147483647 div } def
+  /ring { 0 0 3 -1 roll 0 360 arc closepath vx.path } def
+  160 {
+    /sx rnd 1110 mul 45 add def /sy rnd 680 mul 60 add def
+    sx 852 sub dup mul sy 492 sub dup mul add 54000 gt
+    sx 285 gt sy 170 gt or and {
+      rnd .6 mul .21 add vx.power sx sy rnd dup mul 1.5 mul vx.dwell
+    } if
+  } repeat
+  .32 vx.power
+  60 440 moveto 290 615 991 604 1138 348 curveto vx.path
+  % The limb viewed almost into the sun.
+  gsave 852 492 translate 27 rotate
+    .38 vx.power 227 ring
+    0 1 8 {
+      /i exch def 1.5 i .153 mul sub vx.power
+      0 0 227 i .32 mul sub 83 i 4 mul sub neg 83 i 4 mul sub arc vx.path
+    } for
+    .81 vx.power
+    0 226 moveto 245 185 245 -185 0 -226 curveto vx.path
+    0 1 9 {
+      /i exch def /yy i 12 mul 60 add def
+      /xx 227 dup mul yy dup mul sub sqrt def
+      .38 rnd .45 mul add vx.power xx yy moveto
+      rnd 10 mul 9 add neg rnd 7 mul 8 sub rlineto vx.path
+    } for
+    1.9 vx.power 226 0 7 vx.dwell .69 vx.power 191 0 264 0 vx.line
+  grestore
+  % Twin lattice collectors, slung underneath a toroidal instrument.
+  gsave 441 365 translate -23 rotate
+    /wing {
+      .86 vx.power
+      69 -36 moveto 349 -36 lineto 379 32 lineto 99 32 lineto closepath vx.path
+      .41 vx.power
+      0 1 22 {
+        /n exch def /xw n 12.7 mul 69 add def
+        n 4 mod 0 eq { .87 } { .29 } ifelse vx.power
+        xw -36 xw 30 add 32 vx.line
+      } for
+      1 1 5 {
+        /n exch def 69 n 5 mul add -36 n 11.33 mul add
+        280 0 4 2 roll moveto rlineto vx.path
+      } for
+      .92 vx.power 69 -36 349 -36 vx.line
+      1 vx.power 74 -18 354 -18 vx.line
+      40 -3 83 -3 vx.line 41 5 86 5 vx.line
+    } def
+    wing gsave 180 rotate wing grestore
+    .7 vx.power 0 -191 0 184 vx.line 6 -94 6 136 vx.line
+    0 184 2 vx.dwell 0 -191 1 vx.dwell
+    .48 vx.power -54 127 moveto 0 113 lineto 54 127 lineto vx.path
+    0 139 moveto 0 127 53 180 360 arc vx.path
+    .86 vx.power
+    gsave 1 .61 scale
+      0 -1 -26 {
+        /i exch def i 6 mod 0 eq {
+          gsave 0 i translate 53 ring grestore
+        } if
+      } for
+      45 ring 26 ring
+      0 15 345 {
+        /a exch def .68 vx.power
+        a cos 53 mul a sin 53 mul moveto 0 -25 rlineto vx.path
+      } for
+    grestore
+    % Front edge and the back edge of the large wheel.
+    gsave 1 .49 scale
+      .52 vx.power 172 ring 164 ring 154 ring
+      0 12 354 {
+        /a exch def
+        .68 vx.power a cos 154 mul a sin 154 mul
+        a 5 add cos 172 mul a 5 add sin 172 mul vx.line
+        a 36 mod 0 eq {
+          .54 vx.power a cos 53 mul a sin 53 mul
+          a 8 add cos 154 mul a 8 add sin 154 mul vx.line
+        } if
+      } for
+      1.6 vx.power 0 0 172 162 346 arc vx.path
+      0 -7 172 179 360 arc vx.path
+    grestore
+    1.4 vx.power -14 -117 moveto 0 -149 lineto 14 -117 lineto closepath vx.path
+    0 -149 3 vx.dwell
+  grestore
+  .62 vx.power 65 129 11 (01   /   TRANSIT) vx.text
+  1 vx.power 65 85 23 (VESPER   7) vx.text
+  .53 vx.power 940 87 11 (SOL   036   +   09:17) vx.text
+} vx.render
+showpage

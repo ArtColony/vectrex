@@ -1,0 +1,43 @@
+%!PS
+<< /PageSize [1200 800] >> setpagedevice
+(lib/vectrex.ps) run
+/color << /Size [1200 800] /Budget 68000 /Width 1.3 /Exposure 1.35 /Halo .72 >> {
+  1 vx.color 58 732 14 (RELAY NINE   /   SINGLE STROKE     +     08 X 09) vx.text
+  3 vx.color 900 732 14 (VECTOR TYPE   01) vx.text
+  0 vx.color 1.19 vx.weight
+  58 644 44 (ABCDEFGHIJKLMNOPQRSTUVWXYZ) vx.text
+  58 563 48 (0123456789) vx.text
+  1 vx.weight 1 vx.color
+  534 574 21 (.:,;!?+-=/\\|[]\(\)<>*%#'"_^&$@ \200\201\202) vx.text
+  .36 vx.power 58 518 1142 518 vx.line
+  1 vx.power 3 vx.color
+  60 472 12 (SOURCE   /   BUILT-IN) vx.text
+  440 472 12 (CONTOUR   /   CHARPATH) vx.text
+  830 472 12 (RELAY   /   CENTRELINE) vx.text
+  0 vx.color
+  440 374 /Times-Italic findfont 77 scalefont (Orbit 08) vx.outline
+  440 270 /Helvetica-Bold findfont 77 scalefont (Orbit 08) vx.outline
+  830 374 44 (ORBIT 08) vx.text
+  830 270 36 (ORBIT 08) vx.text
+  .38 vx.power 58 219 1142 219 vx.line
+  1 vx.power 4 vx.color
+  60 166 12 (GUIDANCE   /   TRACK      05) vx.text
+  60 129 10 (AZ   +012.09     EL   -030.59) vx.text
+  60 101 10 (AZ   +008.53     EL   -029.21) vx.text
+  60 73 10 (AZ   +005.82     EL   -026.44) vx.text
+  1 vx.color 441 148 23 (B8  I1  O0  S5) vx.text
+  441 102 14 (ALT   0732   /   040.8) vx.text
+  441 70 9 (XY-09   +001.07   [ HOLD ]) vx.text
+  3 vx.color 831 166 12 (A    /    STROKE ORDER) vx.text
+  0 1 2 {
+    /k exch def gsave 835 k 105 mul add 58 translate
+    0 0 moveto 0 49 lineto 7 63 lineto
+    k 0 gt { 35 63 lineto 42 49 lineto 42 0 lineto } if vx.path
+    k 1 gt { 0 21 42 21 vx.line } if
+    0 0 1 vx.dwell grestore
+  } for
+} vx.render
+.74 .8 .86 setrgbcolor
+/Times-Italic findfont 77 scalefont setfont 57 374 moveto (Orbit 08) show
+/Helvetica-Bold findfont 77 scalefont setfont 57 270 moveto (Orbit 08) show
+showpage

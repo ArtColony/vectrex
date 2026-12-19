@@ -7,6 +7,8 @@ VX begin
 /vx.wave {
   20 dict begin /v.cap 0 def
     /v.point exch def /v.stride exch def /v.count exch def
+    v.count type /integertype eq v.check
+    v.count 1 ge v.count 65536 le and v.stride 0 gt and v.check
     /v.original v.speed def
     /v.sx 0 v.point /v.sy exch def def
     0 8 v.count 1 sub {

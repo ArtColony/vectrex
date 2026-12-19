@@ -19,6 +19,10 @@
 { /mono << /Unknown 1 >> {} vx.render } stopped assert
 { /mono << /Size [1 1] >> { 1 1 999999 1 vx.line } vx.render } stopped assert
 { /mono << /Size [1 1] >> { 7 } vx.render } stopped assert
+{ /mono << /Size [1 1] >> { [ 1 2 -1 sqrt ] } vx.render } stopped assert
+/mono << /Size [1 1] /Quiet true /Time 2 >> {
+  1 3 vx.cue .5 eq assert 1 5 .25 vx.mix 2 eq assert
+} vx.render
 count 1 eq assert 666 eq assert
 countdictstack depth eq assert
 currentlinewidth 7 eq assert currentalpha .71 sub abs .001 lt assert

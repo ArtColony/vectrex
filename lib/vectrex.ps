@@ -4,7 +4,7 @@
 VX begin
 /Version (0.1.0) def
 /v.defaults <<
- /Size [960 640] /Seed 71 /Time 0 /Samples 1 /Step .02
+ /Quiet false /Size [960 640] /Seed 71 /Time 0 /Samples 1 /Step .02
  /Speed 1 /Budget 30000 /Exposure 1 /Gamma 1 /Halo 1 /Glass 1
  /Jitter .1 /Ripple .027 /Retrace 0 /Corner .42 /Kick 0
  /Fast .012 /Slow .065 /Tail .2 /Hz 60 /Width 1.24
@@ -42,6 +42,7 @@ VX begin
     exch v.c exch get exch aload pop 2 index ge 3 1 roll ge and v.check
   } forall
   v.c begin
+    Quiet { /Ripple 0 def /Jitter 0 def } if
     Samples type /integertype eq v.check
     Size length 2 eq v.check Size { dup 1 ge exch 8192 le and v.check } forall
     Black v.rgb Palette length 0 gt v.check Palette { v.rgb } forall
@@ -73,7 +74,9 @@ VX begin
 } bind def
 
 /v.dist { dup mul exch dup mul add sqrt } bind def
-/v.guard { dup abs 100000 le v.check exch dup abs 100000 le v.check exch } bind def
+/v.guard {
+  /v.points v.points 1 add store v.points 100000 le v.check
+  dup abs 100000 le v.check exch dup abs 100000 le v.check exch } bind def
 /v.flush { v.pending { v.x v.y lineto /v.pending false def } if } bind def
 /v.move {
   v.guard v.flush
@@ -122,7 +125,7 @@ VX begin
     flattenpath
     % pathforall snapshots its operand. Rebuild a single connected stroke
     % so tessellation does not add two round caps at each sample.
-    
+
     /v.first true def
     { v.first { newpath /v.first false def } if v.move }
     { v.line } { stop } { v.ox v.oy v.line v.flush closepath } pathforall
@@ -134,10 +137,10 @@ VX begin
   /v.pending false def v.move end grestore } bind def
 /vx.dwell {
   dup 0 ge 1 index 100 le and v.check
-  gsave 12 dict begin /v.ms exch def
+  gsave 12 dict begin /v.hold exch def
     newpath moveto v.base setmatrix currentpoint /v.pending false def v.move
-    /v.cost v.cost v.ms 4 mul add store
-    newpath v.x v.y .01 0 360 arc v.ms sqrt 1.7 mul v.queue
+    /v.cost v.cost v.hold 4 mul add store
+    newpath v.x v.y .01 0 360 arc v.hold sqrt 1.7 mul v.queue
   end grestore
 } bind def
 /vx.power { dup 0 ge 1 index 8 le and v.check /v.power exch store } bind def
@@ -153,7 +156,7 @@ VX begin
 /v.scan {
   96 dict begin
     /v.age exch def /v.t v.c /Time get v.age sub def
-    /v.q 8192 array def /v.num 0 def /v.cost 0 def
+    /v.q 8192 array def /v.num 0 def /v.points 0 def /v.cost 0 def
     /v.cap 1 def /v.px 0 def /v.py 0 def /v.power 1 def /v.weight 1 def
     /v.speed v.c /Speed get def /v.round v.c /Corner get def
     /v.leak v.c /Retrace get def /v.kick v.c /Kick get def 0 vx.color
@@ -201,18 +204,19 @@ VX begin
 } bind def
 end
 
-% Keep the save object below the frame mark. Unwind nested working
+% Keep the save object below callback operands. Unwind nested working
 % dictionaries even if the artist or a path callback raises an error.
 /vx.render {
   VX begin 40 dict begin
   /v.scene exch def /v.options exch def /v.mode exch def
   /v.depth countdictstack def /v.rng rrand def
-  save mark
-  { v.render counttomark 0 eq v.check } stopped
+  save count /v.floor exch def
+  { v.render count v.floor eq v.check } stopped
   countdictstack v.depth sub { end } repeat
-  { cleartomark $error /errorname known { $error /errorname get } { /rangecheck } ifelse
+  { count v.floor sub { pop } repeat
+    $error /errorname known { $error /errorname get } { /rangecheck } ifelse
     exch restore v.rng srand end end (vx.render) exch errordict exch get exec }
-  { cleartomark restore v.rng srand end end } ifelse
+  { restore v.rng srand end end } ifelse
 } bind def
 (lib/relay.ps) run
 (lib/motion.ps) run

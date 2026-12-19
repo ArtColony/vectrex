@@ -118,7 +118,10 @@ with tempfile.TemporaryDirectory() as folder:
     assert run(anim, "--version").strip() == b"psanim 0.3.0"
     assert b"state-ok" in run(cat, "--headless", "tests/state.ps")
     for example in Path("examples").glob("*.ps"):
-        run(cat, "--png", png, example)
+        if b">> animation" in example.read_bytes():
+            movie(example.read_bytes(), .25, 30)
+        else:
+            run(cat, "--png", png, example)
     for check in [geometry, temporal, audio, machines]:
         check()
         print(check.__name__, "ok")

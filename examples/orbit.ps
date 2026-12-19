@@ -1,0 +1,12 @@
+%!PS
+<< /Size [480 320] /Duration 4 /FPS 30 /Loop true >> animation
+(lib/vectrex.ps) run
+/scene {
+  /scope << /Size [480 320] /Time now /Samples 6 /Step .012 /Quiet true >> {
+    /a vx.time 90 mul def
+    240 160 translate
+    .4 vx.power 0 0 98 0 360 arc vx.path
+    1 vx.power a cos 98 mul a sin 98 mul 5 vx.dwell
+    -47 -6 12 (PERIOD 4S) vx.text
+  } vx.render
+} def

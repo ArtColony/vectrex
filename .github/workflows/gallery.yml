@@ -2,6 +2,7 @@ name: Gallery
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "*.md", "LICENSE"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -45,3 +46,21 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: publish
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 tests/live.py
+      - run: |
+          npm install --no-save --ignore-scripts playwright-core@1.66.1
+          node tests/gallery.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gallery-previews
+          path: gallery-*.png
+          retention-days: 5

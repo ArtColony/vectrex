@@ -1,0 +1,9 @@
+%!PS
+<< /PageSize [480 320] >> setpagedevice
+(lib/vectrex.ps) run
+/mono << /Size [480 320] >> {
+  120 60 moveto 0 380 480 260 360 80 curveto vx.path
+  110 110 380 210 vx.line
+  240 160 4 vx.dwell
+} vx.render
+showpage

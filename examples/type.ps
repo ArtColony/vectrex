@@ -1,0 +1,12 @@
+%!PS
+<< /PageSize [960 480] >> setpagedevice
+(lib/vectrex.ps) run
+/mono << /Size [960 480] >> {
+  40 410 32 (ABCDEFGHIJKLMNOPQRSTUVWXYZ) vx.text
+  40 340 40 (0123456789 +-=<>()?!*/.) vx.text
+  40 225 /Times-Italic findfont 90 scalefont (Amber 908) vx.outline
+} vx.render
+.6 .8 1 setrgbcolor /RelayNine findfont 35 scalefont setfont 40 150 moveto (TYPE 3 / 0.76) show
+/RelaySerif /Times-Italic findfont [.6 .8 1] vx.font definefont 90 scalefont setfont
+40 40 moveto (Amber 908) show
+showpage

@@ -1,0 +1,215 @@
+%!PS
+% Vectrex 0.1.0. Load once from the repository root.
+/VX 100 dict def
+VX begin
+/Version (0.1.0) def
+/v.defaults <<
+ /Size [960 640] /Seed 71 /Time 0 /Samples 1 /Step .02
+ /Speed 1 /Budget 30000 /Exposure 1 /Gamma 1 /Halo 1 /Glass 1
+ /Jitter .1 /Ripple .027 /Retrace 0 /Corner .42 /Kick 0
+ /Fast .012 /Slow .065 /Tail .2 /Hz 60 /Width 1.24
+ /Black [.019 .030 .044] /Palette [[.81 .93 1]]
+>> def
+/v.modes <<
+ /mono << >>
+ /scope << /Black [.035 .067 .061] /Palette [[.29 1 .69]]
+   /Fast .023 /Slow .115 /Tail .37 /Width 1.57 /Halo 1.28
+   /Corner 1.1 /Jitter .16 /Hz 50 /Budget 19500 >>
+ /color << /Black [.025 .021 .049]
+   /Palette [[.88 .94 1] [.12 .81 1] [1 .22 .33] [1 .71 .21] [.31 1 .64] [.66 .38 1]]
+   /Width 1.38 /Halo .85 /Corner .66 /Kick .22 /Budget 38000
+   /Fast .009 /Slow .041 /Tail .14 /Ripple .037 >>
+ /laser << /Black [.015 .012 .029]
+   /Palette [[.95 1 1] [.04 .98 1] [1 .045 .28] [1 .69 .055] [.16 1 .22] [.68 .17 1]]
+   /Width 1.08 /Halo .54 /Corner 1.65 /Kick .88 /Budget 15500
+   /Fast .008 /Slow .018 /Tail .09 /Jitter .05 /Ripple .009 /Glass .45 >>
+>> def
+/v.check { not { (invalid vectrex input) errordict /rangecheck get exec } if } bind def
+/v.limits <<
+ /Seed [0 2147483647] /Time [-1e7 1e7] /Samples [1 12] /Step [.001 .25]
+ /Speed [.05 20] /Budget [1 1e7] /Exposure [0 6] /Gamma [.5 2] /Halo [0 4]
+ /Glass [0 2] /Jitter [0 3] /Ripple [0 .2] /Retrace [0 .4] /Corner [0 6] /Kick [0 4]
+ /Fast [.001 1] /Slow [.001 3] /Tail [0 1] /Hz [1 500] /Width [.15 10]
+>> def
+/v.rgb {
+  dup length 3 eq v.check { dup 0 ge exch 1 le and v.check } forall
+} bind def
+/v.setup {
+  /v.c v.defaults 32 dict copy def
+  v.modes v.mode get v.c copy pop
+  v.options { exch dup v.defaults exch known v.check exch v.c 3 1 roll put } forall
+  v.limits {
+    exch v.c exch get exch aload pop 2 index ge 3 1 roll ge and v.check
+  } forall
+  v.c begin
+    Samples type /integertype eq v.check
+    Size length 2 eq v.check Size { dup 1 ge exch 8192 le and v.check } forall
+    Black v.rgb Palette length 0 gt v.check Palette { v.rgb } forall
+  end
+  v.c /Size get aload pop /v.h exch def /v.w exch def
+  /v.base matrix currentmatrix def
+  /v.t v.c /Time get def
+} bind def
+
+% A low-contrast phosphor bed with fine stationary grain and oblique reflection.
+/v.face {
+  v.c begin
+    Black aload pop /v.b exch def /v.g exch def /v.r exch def
+    Glass 0 eq { v.r v.g v.b setrgbcolor 0 0 v.w v.h rectfill } {
+      gsave v.w v.h scale
+      /v.nx v.w ceiling cvi def /v.ny v.h ceiling cvi def
+      v.nx v.ny [v.nx 0 0 v.ny neg 0 v.ny] {
+        /v.j exch def /v.i exch def
+        /v.u v.i v.nx div 2 mul 1 sub def /v.v v.j v.ny div 2 mul 1 sub def
+        /v.d v.u dup mul dup mul v.v dup mul dup mul add def
+        /v.z v.u .31 add dup mul v.v .53 add dup mul 2 mul add def
+        /v.a 1 .63 v.d mul sub 1 1 v.z 4 mul add div .61 mul add
+          v.i 129 mul v.j 217 mul add Seed add dup mul .0001234 mul
+          dup floor sub .28 mul add Glass mul def
+        v.r v.a mul v.g v.a mul v.b v.a mul
+      } 3 kernelimage grestore
+    } ifelse
+  end
+} bind def
+
+/v.dist { dup mul exch dup mul add sqrt } bind def
+/v.guard { dup abs 100000 le v.check exch dup abs 100000 le v.check exch } bind def
+/v.flush { v.pending { v.x v.y lineto /v.pending false def } if } bind def
+/v.move {
+  v.guard v.flush
+  /v.y exch def /v.x exch def
+  /v.ox v.x def /v.oy v.y def
+  /v.cost v.cost v.x v.px sub v.y v.py sub v.dist .28 mul add 1 add store
+  v.leak 0 gt {
+    gsave newpath v.px v.py moveto v.x v.y lineto
+      v.leak v.queue grestore
+  } if
+  /v.px v.x store /v.py v.y store v.x v.y moveto
+} bind def
+% One point of look-ahead. Only sharp turns incur a scanner delay.
+/v.line {
+  v.guard /v.by exch def /v.bx exch def
+  /v.dx v.bx v.x sub def /v.dy v.by v.y sub def
+  /v.len v.dx v.dy v.dist def
+  v.len .0001 gt {
+    /v.dx v.dx v.len div def /v.dy v.dy v.len div def
+    v.pending {
+      v.ax v.dx mul v.ay v.dy mul add .94 lt v.round 0 gt and {
+        /v.cut v.round v.len .35 mul min v.prev .35 mul min def
+        v.x v.ax v.cut mul sub v.y v.ay v.cut mul sub lineto
+        v.x v.y v.x v.y v.x v.dx v.cut mul add v.y v.dy v.cut mul add curveto
+        /v.cost v.cost v.kick 3 mul add store
+        v.kick 0 gt {
+          gsave newpath v.x v.ax v.kick mul add v.y v.ay v.kick mul add
+            .01 0 360 arc v.kick v.queue grestore
+        } if
+      } { v.x v.y lineto } ifelse
+    } if
+    /v.cost v.cost v.len v.speed div add store
+    /v.ax v.dx def /v.ay v.dy def /v.prev v.len def /v.pending true def
+    /v.x v.bx def /v.y v.by def /v.px v.x store /v.py v.y store
+    /v.draw true def
+  } if
+} bind def
+/v.queue {
+  v.num 8192 lt v.check
+  v.q v.num [ 4 -1 roll v.power mul v.speed sqrt div v.ink v.weight v.cost false upath ] put
+  /v.num v.num 1 add store
+} bind def
+/vx.path {
+  gsave 32 dict begin v.base setmatrix
+    /v.pending false def /v.draw false def
+    flattenpath
+    % pathforall snapshots its operand. Rebuild a single connected stroke
+    % so tessellation does not add two round caps at each sample.
+    
+    /v.first true def
+    { v.first { newpath /v.first false def } if v.move }
+    { v.line } { stop } { v.ox v.oy v.line v.flush closepath } pathforall
+    v.flush v.draw { 1 v.queue } if
+  end grestore newpath
+} bind def
+/vx.line { newpath 4 2 roll moveto lineto vx.path } bind def
+/vx.blank { gsave 8 dict begin newpath moveto v.base setmatrix currentpoint
+  /v.pending false def v.move end grestore } bind def
+/vx.dwell {
+  dup 0 ge 1 index 100 le and v.check
+  gsave 12 dict begin /v.ms exch def
+    newpath moveto v.base setmatrix currentpoint /v.pending false def v.move
+    /v.cost v.cost v.ms 4 mul add store
+    newpath v.x v.y .01 0 360 arc v.ms sqrt 1.7 mul v.queue
+  end grestore
+} bind def
+/vx.power { dup 0 ge 1 index 8 le and v.check /v.power exch store } bind def
+/vx.speed { dup .05 ge 1 index 20 le and v.check /v.speed exch store } bind def
+/vx.weight { dup .1 ge 1 index 6 le and v.check /v.weight exch store } bind def
+/vx.color { v.c /Palette get exch get /v.ink exch store } bind def
+/vx.rgb { dup v.rgb /v.ink exch store } bind def
+/vx.time { v.t } bind def
+/v.fade { v.age neg exch div 2.718281828 exch exp } bind def
+/v.decay { v.c begin Fast v.fade 1 Tail sub mul Slow v.fade Tail mul add end } bind def
+/v.scan {
+  96 dict begin
+    /v.age exch def /v.t v.c /Time get v.age sub def
+    /v.q 8192 array def /v.num 0 def /v.cost 0 def
+    /v.px 0 def /v.py 0 def /v.power 1 def /v.weight 1 def
+    /v.speed v.c /Speed get def /v.round v.c /Corner get def
+    /v.leak v.c /Retrace get def /v.kick v.c /Kick get def 0 vx.color
+    gsave newpath 100 dict begin v.scene end grestore
+    v.c begin
+    /v.load v.cost Budget div def
+    /v.gain Exposure v.decay mul v.norm div 1 v.load max sqrt div def
+    /v.phase v.t Hz mul 360 mul Seed add def
+    1 setlinecap 1 setlinejoin
+    0 1 v.num 1 sub {
+      v.q exch get aload pop /v.geom exch def /v.at exch def
+      /v.wt exch Width mul def /v.tint exch def
+      /v.e exch v.gain mul
+        v.phase v.at Budget div 360 mul sub sin Ripple mul v.load 1 min mul 1 add mul
+        1 Gamma div exp def
+      v.e .001 gt {
+        gsave
+          /v.angle v.t 360 mul 1.25 mul v.c /Seed get add v.at 13 mul add def
+          v.angle sin Jitter mul v.angle 2 mul cos Jitter mul translate
+          newpath /v.geom load uappend
+          v.tint aload pop setrgbcolor
+          [[19 .003] [12 .007] [8 .012] [5.5 .019] [3.7 .04] [2.6 .075] [1.91 .14] [1.4 .32] [1 .94] [.56 .78]] {
+            aload pop /v.dose exch def /v.band exch def
+            v.band 1.5 gt { /v.dose v.dose Halo mul def } if
+            v.band .6 lt {
+              v.tint { dup 1 exch sub .34 mul add } forall setrgbcolor
+            } if
+            1 2.718281828 v.e v.dose mul neg exp sub setalpha
+            v.wt v.band mul setlinewidth gsave stroke grestore
+          } forall
+        grestore
+      } if
+    } for
+    end
+  end
+} bind def
+/v.render {
+  v.setup newpath 0 0 v.w v.h rectclip /Normal setblendmode 1 setalpha [] 0 setdash
+  v.face
+  /v.norm 0 def
+  0 1 v.c /Samples get 1 sub {
+    /v.age exch v.c /Step get mul def /v.norm v.norm v.decay add def
+  } for
+  v.c /Samples get 1 sub -1 0 { v.c /Step get mul v.scan } for
+} bind def
+end
+
+% Keep the save object below the frame mark. Unwind nested working
+% dictionaries even if the artist or a path callback raises an error.
+/vx.render {
+  VX begin 40 dict begin
+  /v.scene exch def /v.options exch def /v.mode exch def
+  /v.depth countdictstack def /v.rng rrand def
+  save mark
+  { v.render counttomark 0 eq v.check } stopped
+  countdictstack v.depth sub { end } repeat
+  { cleartomark $error /errorname known { $error /errorname get } { /rangecheck } ifelse
+    exch restore v.rng srand end end (vx.render) exch errordict exch get exec }
+  { cleartomark restore v.rng srand end end } ifelse
+} bind def
+(lib/relay.ps) run

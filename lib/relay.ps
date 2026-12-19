@@ -1,0 +1,131 @@
+% Relay Nine. Decimal coordinate pairs, bottom left = 00, lift = space.
+VX begin
+/v.glyphs <<
+ (A) (000719495760 0363)
+ (B) (00094968554404 445361502000)
+ (C) (6859190702105061)
+ (D) (00093967521000)
+ (E) (69090060 0454)
+ (F) (690900 0454)
+ (G) (68591907021050526434)
+ (H) (0900 0464 6960)
+ (I) (0959 2920 0050)
+ (J) (196962501001)
+ (K) (0900 6903 2560)
+ (L) (090060)
+ (M) (0009356960)
+ (N) (00096069)
+ (O) (190702105062675919)
+ (P) (00094968554404)
+ (Q) (190702104062675919 3360)
+ (R) (00094968554404 3460)
+ (S) (685919070615545361501001)
+ (T) (0969 3930)
+ (U) (090210506269)
+ (V) (09204069)
+ (W) (0900346069)
+ (X) (0960 0069)
+ (Y) (093469 3430)
+ (Z) (09690060)
+ (0) (190702105062675919 1267)
+ (1) (173930 1050)
+ (2) (071959686654010060)
+ (3) (096935556361501001)
+ (4) (5950 590363)
+ (5) (690905456361501001)
+ (6) (5849190702105062534505)
+ (7) (09696720)
+ (8) (1507195967551503011050616355)
+ (9) (1120506267591907051464)
+ ( ) ()
+ (.) (3031)
+ (:) (3132 3637)
+ (,) (2132)
+ (;) (2132 3637)
+ (!) (3933 3031)
+ (?) (07195968663433 3031)
+ (+) (0464 3731)
+ (-) (1454)
+ (=) (0565 0363)
+ (/) (0069)
+ (\\) (0960)
+ (|) (3930)
+ ([) (49191040)
+ (]) (19494010)
+ (\() (49171240)
+ (\)) (19474210)
+ (<) (580450)
+ (>) (186410)
+ (*) (163452 123456 3731)
+ (%) (0069 0907292909 4240606242)
+ (#) (1910 4940 0666 0363)
+ (') (3937)
+ (") (1917 4947)
+ (_) (0060)
+ (^) (063966)
+ (&) (606051171939474301105064)
+ ($) (6818061554625111 3930)
+ (@) (5010020719596762343656)
+ (left) (6404 260422)
+ (right) (0464 466442)
+ (degree) (18294958472618)
+>> def
+/v.char {
+  8 dict begin
+    1 string dup 0 4 -1 roll put /v.s exch def
+    /v.code v.s 0 get def
+    /v.g v.glyphs v.code 128 ge v.code 130 le and
+      { [/left /right /degree] v.code 128 sub get } { v.s } ifelse 2 copy known not { pop (?) } if get def
+    /v.i 0 def /v.lift true def
+    {
+      v.i v.g length ge { exit } if
+      v.g v.i get 32 eq {
+        /v.lift true def /v.i v.i 1 add def
+      } {
+        v.g v.i get 48 sub v.g v.i 1 add get 48 sub
+        v.lift { moveto /v.lift false def } { lineto } ifelse
+        /v.i v.i 2 add def
+      } ifelse
+    } loop
+  end
+} bind def
+/vx.text {
+  gsave newpath 4 2 roll translate exch 9 div dup scale
+    { v.char 8 0 translate } forall vx.path
+  grestore
+} bind def
+/vx.outline {
+  gsave newpath exch setfont 3 1 roll moveto false charpath vx.path grestore
+} bind def
+/v.encoding 256 array def
+0 1 255 { v.encoding exch /.notdef put } for
+v.glyphs { pop dup 10 string cvs dup length 1 eq { 0 get exch v.encoding 3 1 roll put } { pop pop } ifelse } forall
+v.encoding 128 [/left /right /degree] putinterval
+/RelayNine <<
+  /FontType 3 /FontMatrix [1 9 div 0 0 1 9 div 0 0] /FontBBox [-1 -1 7 10]
+  /Encoding v.encoding
+  /BuildChar {
+    exch pop VX begin 8 0 setcharwidth newpath v.char
+    .52 setlinewidth 1 setlinejoin 1 setlinecap stroke end
+  } bind
+>> definefont pop
+end
+
+% Unscaled outline base, RGB phosphor -> unnamed Type 3 for ordinary show.
+/vx.font {
+  dup length 3 eq VX /v.check get exec dup { dup 0 ge exch 1 le and VX /v.check get exec } forall
+  1 index /FontType get 3 ne VX /v.check get exec
+  4 dict begin /v.tint exch def /v.source exch def
+  << /FontType 3 /FontMatrix [.001 0 0 .001 0 0] /FontBBox [-500 -500 1800 1600]
+     /Encoding v.source /Encoding get /Ink v.tint /Base v.source 1000 scalefont
+     /BuildChar {
+       8 dict begin 1 string dup 0 4 -1 roll put /v.byte exch def /v.font exch def
+       v.font /Base get setfont v.byte stringwidth setcharwidth
+       newpath 0 0 moveto v.byte false charpath
+       1 setlinejoin 1 setlinecap v.font /Ink get aload pop setrgbcolor
+       [[108 .04] [52 .12] [23 .34] [12 .87]] {
+         aload pop setalpha setlinewidth gsave stroke grestore
+       } forall end
+     } bind
+  >> end
+} bind def

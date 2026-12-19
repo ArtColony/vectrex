@@ -1,0 +1,42 @@
+%!PS
+/v.power 808 def /n 123 def /exposure 234 def
+(lib/vectrex.ps) run
+/assert { not { (failed) errordict /rangecheck get exec } if } bind def
+/depth countdictstack def
+7 setlinewidth .71 setalpha .4 setgray 21 18 moveto
+42 srand
+666
+2 {
+  /mono << /Size [150 120] >> {
+    1 vx.power 20 30 50 60 vx.line
+    22 33 vx.blank 22 33 2 vx.dwell
+    5 5 translate 88 77 moveto 0 0 lineto vx.path
+    /n 400 def rand pop
+  } vx.render
+} repeat
+{ /mono << /Size [30 30] >> { gsave 5 dict begin 42 1 2 -1 vx.dwell } vx.render } stopped assert
+{ /mono << /Samples 13 >> {} vx.render } stopped assert
+{ /mono << /Unknown 1 >> {} vx.render } stopped assert
+{ /mono << /Size [1 1] >> { 1 1 999999 1 vx.line } vx.render } stopped assert
+{ /mono << /Size [1 1] >> { 7 } vx.render } stopped assert
+count 1 eq assert 666 eq assert
+countdictstack depth eq assert
+currentlinewidth 7 eq assert currentalpha .71 sub abs .001 lt assert
+currentpoint 18 eq exch 21 eq and assert rrand 42 eq assert
+v.power 808 eq n 123 eq and exposure 234 eq and assert
+/vx.color where { pop false assert } if
+/RelayNine findfont 18 scalefont setfont (A0 ) stringwidth 0 eq exch 48 sub abs .001 lt and assert
+VX begin
+(ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .:,;!?+-=/\\|[]\(\)<>*%#'"_^&$@) {
+  1 string dup 0 4 -1 roll put v.glyphs exch known assert
+} forall
+end
+[/Times-Italic /Helvetica-Bold] {
+  findfont /base exch def
+  base 46 scalefont setfont (AMB 08) stringwidth pop /width exch def
+  newpath 0 0 moveto (O) false charpath pathbbox 0 gt assert pop pop pop
+  /Derived base [1 .5 .2] vx.font definefont 46 scalefont setfont
+  (AMB 08) stringwidth pop width sub abs .1 lt assert
+} forall
+{ /RelayNine findfont [1 1 1] vx.font } stopped assert
+(state-ok) =

@@ -25,6 +25,7 @@ jobs:
           scripts/bootstrap.sh
       - run: python tests/check.py
       - run: python scripts/render.py
+      - run: python tests/flicker.py
       - run: python scripts/site.py
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

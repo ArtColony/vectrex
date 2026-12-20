@@ -31,7 +31,7 @@ for n, art in enumerate(json.loads(Path("gallery/manifest.json").read_text()), 1
             raise ValueError(image)
     ps = Path(art["source"])
     shutil.copy(ps, root)
-    media = f'<a href="{image}"><img loading="lazy" src="{image}" alt="{name}" width="1200" height="800"></a>'
+    media = f'<a href="{image}"><img loading="lazy" src="{image}?v=2" alt="{name}" width="1200" height="800"></a>'
     meta = art["profile"]
     links = f'<a href="{image}">Full size</a>'
     if video:
@@ -46,7 +46,7 @@ for n, art in enumerate(json.loads(Path("gallery/manifest.json").read_text()), 1
         if [info[0]["width"],info[0]["height"]] != art["size"] or int(info[0]["nb_frames"]) != art["fps"]*art["duration"]:
             raise ValueError("dimensions or frame count "+video)
         meta += f' · {art["duration"]}s · ' + ("Sound" if "audio" in art else "Silent")
-        media = f'<video controls preload="none" playsinline aria-label="{name}" poster="{image}" src="{video}"></video>'
+        media = f'<video controls preload="none" playsinline aria-label="{name}" poster="{image}?v=2" src="{video}?v=2"></video>'
         links = f'<a href="{video}" download>MP4</a><a href="{image}">Poster</a>'
     links += f'<a href="{ps.name}" download>PostScript</a>'
     if "audio" in art:

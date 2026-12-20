@@ -35,6 +35,12 @@ The accompanying HTTP check fetched the CSS, every poster, still, movie
 and source, and compared the PS bytes against Git. Inspected both browser
 screenshots. These are viewport checks, without physical mobile hardware.
 
+[Version 0.2.0](https://github.com/ArtColony/vectrex/actions/runs/50576913242)
+passed the render, encoded flicker, deployment and live checks. Inspected
+the new screenshots at both widths and checked the published film with
+`python tests/flicker.py` using a local download of `approach.mp4?v=2`.
+The [review log](review.md) records measurements and hardware references.
+
 ## Upstream limits and minimal probes
 
 Run `echo '/Screen setblendmode' | .tools/bin/pscat --headless -` for the

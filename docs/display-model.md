@@ -31,12 +31,27 @@ then rounds through the vertex. Kick leaves a small bright spot ahead.
 The initial vertex of a closed loop does not receive this compensation.
 
 Let L be total cost divided by Budget, and q the cumulative cost at a
-group's end divided by Budget. The phase term samples a nominal refresh
-at t − q/Hz. For an emitting group, before optical response,
+group's end divided by the total cost. Each sweep spans a complete drawing.
+The scanner phase is measured in degrees. A slight deterministic drift keeps
+the shutter from freezing at nearly synchronous refresh rates.
 
+    phase = 360 × Hz × t + Seed + 9 sin(360 × 1.6 × t)
+    lag = phase − 360 × q
+    modulation = .78 cos(lag) + .65 sin(2 × lag + 540 × t)
     dose = power / sqrt(speed) × exposure × historyWeight
-           × (1 + ripple × min(1,L) × sin(2π(Hz × t − q) + seedAngle))
-           / sqrt(max(1,L))
+           × (1 + Ripple × modulation) / sqrt(max(1,L))
+
+At 30 fps the monochrome 55.8 Hz sweep produces a visible 4.2 Hz beat.
+The 59.2 Hz scope shows a slower progression. The 58.3 Hz laser sweeps a
+visible ray through a fan of softer light. These are deliberately chosen
+camera beats. The numerical rates do not characterize the reference hardware.
+
+In the newest sample the tip moves along each chord over its actual share of
+the total cost. A separate white-hot exposure follows it. Its wake falls
+quadratically over 5.1% of the sweep, capped at 440 cost units. Blank travel
+leaves the previous tail to fade without creating a connecting streak.
+The moving spot follows straight chords while the integrated line rounds
+the corners. This is an approximation at tight turns.
 
 Hold multiplies power by 1.7 √hold. vx.wave estimates speed from distance
 travelled per eight equal-time steps, limiting its relative factor to .23–3.
@@ -58,12 +73,26 @@ This finite sampled convolution is seekable and truncates the exponential.
 For laser, read the weights as the shutter response. In particular one
 sample at the default setting has no trail.
 
-Ten strokes span .56 to 19 times Width. Each response uses
-`alpha = 1 − exp(−passGain × dose^(1/Gamma))`, with Halo multiplying the
-outer seven gains. The innermost colour mixes 34% white. Source-over gives
-a saturating build-up for repeated like-coloured marks. Unlike colours
-remain order dependent. Crossings within a single path can share coverage.
-This is a visual approximation, with neither linear light summation nor an
-absolute luminance scale. The glass kernel adds edge darkening, grain and
-a weak off-axis reflection. Set Glass to zero for flat Black, and Quiet to
-true for no scan modulation or motion of the beam.
+## Optical response
+
+The faceplate is an eighth-power rounded aperture with edge shading, a
+recessed lip, a soft reflection and stationary grain. Beam coordinates
+bend inward near the edge. Long lines are subdivided before this mapping.
+The optional dark graticule is on the glass. Laser bypasses tube geometry.
+
+A separate RGB field collects energy from the whole exposure window on
+a grid with pitch max(9, longest side / 250) in viewport units. Two
+nine-tap passes soften the field. Bilinear interpolation and a saturating
+response x/(x+.88) produce the broad spill under the drawing. Mono scatters
+predominantly blue light. The soft layer composites at 32% alpha, which
+also slightly darkens the glass. Dense areas share the diffuse light.
+
+Thirteen direct stroke passes span .78 to 13 times Width. The optical
+response uses `alpha = 1 − exp(−passGain × dose^(1/Gamma))`. Halo multiplies
+the outer nine gains and the diffuse field. Narrow cores mix toward white.
+Direct marks use source-over. Unlike colours remain order dependent and
+crossings in the same stroke can share coverage. This has no absolute
+luminance scale. Glass 0 disables the diffuse field and plate. Quiet true
+keeps the tube, suppresses jitter, ripple and pulse, and freezes fan phase.
+
+See the [round-by-round visual comparisons and sources](review.md).

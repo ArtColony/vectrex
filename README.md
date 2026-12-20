@@ -1,6 +1,6 @@
-# Vectrex · 0.1.0
+# Vectrex · 0.2.0
 
-[Open the exhibition](https://artcolony.github.io/vectrex/) · [Authoring guide](docs/authoring-guide.md) · [API](docs/api.md)
+[Watch the films](https://artcolony.github.io/vectrex/#motion) · [Exhibition](https://artcolony.github.io/vectrex/) · [Authoring guide](docs/authoring-guide.md) · [API](docs/api.md)
 
 A PostScript medium for making pictures with a moving spot of light. Trace a path,
 blank the return, change speed, pause on a star. Replay the same drawing over a
@@ -26,6 +26,7 @@ python -m pip install -r requirements.txt
 python tests/check.py
 python scripts/render.py depths garden
 python scripts/render.py
+python tests/flicker.py
 python scripts/site.py
 python -m http.server 8080 --directory build/site
 ```

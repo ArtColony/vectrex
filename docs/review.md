@@ -1,3 +1,74 @@
+# Studio log · 0.2.0
+
+## Photograph and film review
+
+A second reviewer evaluated each pass, including encoded clips. Compare
+[Approach](https://artcolony.github.io/vectrex/#approach) after touchdown at
+9 seconds, [XY Dream](https://artcolony.github.io/vectrex/#xy) at the first
+crossing, and [Signal Garden](https://artcolony.github.io/vectrex/#garden)
+as the outer flowers open. All the artwork comes from PostScript. The
+reference media are linked here for inspection.
+
+| Reference | Observation | Decision |
+|---|---|---|
+| [Nicole Branagan's Vectrex article and close-up](https://retrorgb.com/a-quick-look-at-the-vectrex-and-pitrex.html) and [hardware photo on AtariAge](https://forums.atariage.com/topic/256262-vectrex32-smartcart/) | Concentrated white points throw a blue skirt. The visible glass curves away near the case. | Use a blue scatter field, pale core, curved deflection and inset aperture. |
+| [Time/Energy Object, filmed on a Vectrex](https://commons.wikimedia.org/wiki/File:Vector_Synthesis-_Time-Energy_Object.webm) | Even a nearly fixed rail shimmers locally. A broad blue cloud forms under close parallel lines. | Keep the scope of the pulse local, separate optical spill from the fine stroke. |
+| [Goldstar X–Y photograph](https://commons.wikimedia.org/wiki/File:Analog_oscilloscope.jpg) and [scope Lissajous figure](https://commons.wikimedia.org/wiki/File:Lissajous_figure_scope_1.jpg) | The tip brightens at a turn. The grid lies in a visible surface. | Dark graticule, longer persistence, slower apparent beat and green response. |
+| [Slow-motion vector arcade frames](https://gigazine.net/gsc_news/en/20220123-arcade-game-slow-motion/) | Colour tubes expose bright moving spots and rapidly decaying traces. | Track the sweep continuously through a path, including blank travel. |
+| [FOSS@RIT laser projection](https://fossrit.github.io/projects/lzr) and [ILDA photographs](https://www.ilda.com/controllerfaq.htm) | A bright point at the aperture opens into a fan with distinct shafts. | Project illuminated chords through cones of simulated haze. Leave off the CRT rim. |
+
+## Iteration
+
+1. **Baseline.** The old 60 Hz modulation sampled at 30 fps repeated the
+   same phase. The strokes stayed virtually frozen after landing. XY had
+   a luminous grid. The laser had no source.
+2. **First pass.** Retimed the sweeps, tracked the moving tip, added glass
+   and a light fan. Reviewer found circular steps at holds, dotted pulse
+   tails and too little local movement. On the landed probe the mean step
+   rose from 2.31 to approximately 4.5 levels.
+3. **Second pass.** Built a separable blur in PSCat kernels, thinned the
+   direct point halos, joined partial exposures with flat ends, and made
+   the gate stronger. The reviewer could follow the tip through the scope
+   crossing. The projector rays ended in a purple disc with a horizontal
+   bar. It looked like a control on the screen.
+4. **Final pass.** Tapered the fan back to its source, removed the bar,
+   blended diffuse energy from every history sample, fixed the previous
+   sweep's tail at wraparound and locked the fan phase in Quiet mode.
+   The reviewer approved all three encoded studies. The haze is still
+   idealized, and the visible spot deliberately exaggerates the effect of
+   the camera's timing. No claim of equivalence to a particular display.
+
+## Measuring flicker on a stationary object
+
+`python tests/flicker.py` decodes 49 grayscale frames beginning at 10.25 s
+in Approach. Use the 150 × 140 crop at (450,400) in top-left image coordinates.
+Keep pixels whose temporal mean exceeds 80. Average the absolute difference
+between successive samples at each of those pixels. The original film
+measured 2.31/255. The final local encode measured 13.22/255 and the
+[published film](https://artcolony.github.io/vectrex/approach.mp4?v=2)
+measured 13.23/255. Average brightness over the whole frame had a coefficient
+of variation of 0.78%. Across only the lit pixels of the frame it was 1.59%.
+
+The same pixel-change statistic measured 12.98/255 on a nearly stationary
+rail in the 640 × 480, 25 fps Wikimedia transcode of Time/Energy Object.
+Use 50 frames from 9 s and a 60 × 29 crop at (240,128). That rail's mean
+lit brightness varied less than the simulated lander's. Different scene,
+scale, compression, camera motion and cadence all affect these figures.
+These measurements are a visual reference. Hardware calibration would
+require controlled recordings.
+The CI guard checks for visible local change without excessive whole-scene
+modulation. It does not certify display safety.
+
+## Latest render measurements
+
+A local Apple silicon pass with the same pinned engines took .31–.84 s per
+still and 8.25, 12.74 and 23.74 s for XY, Approach and Garden respectively.
+An isolated Depths render used 50,348,032 bytes peak RSS. The site is about
+20 MiB. A full decode of the 1020 frames at 240 × 160 produced mean successive
+channel differences of 4.59, .98 and 4.31 respectively. The XY loop check
+measured .0220 at the join and .0218 next to it. See the original measurements
+below for environment and commands. Wall times vary with machine load.
+
 # Studio log · session 1
 
 ## Render passes

@@ -5,14 +5,14 @@ Implement /scene, passing now to /Time. Use vx.time inside the callback so
 that prior exposures sample earlier geometry. The interpreter resets between
 output frames. A random seek reconstructs exactly the same history as a
 sequential sample at equal time. No frame index or wall clock enters decay.
-Use /Quiet true to remove ripple and jitter. No autoplay is requested.
+Use /Quiet true to suppress beam flicker and the moving tip. No autoplay is requested.
 
 The oldest sample at frame zero can have negative time. Use periodic motion
 for a loop, clamp before zero for a held opening, or omit drawing before zero
 for a cold start. [XY Dream](../gallery/animated/xy.ps) blends second and
 fourth harmonics against a predominantly third-harmonic horizontal signal.
-The slow tail varies through its ten-second cycle. The small independent jitter
-need not return to exactly the same subpixel. [Approach](../gallery/animated/approach.ps)
+The slow tail varies through its ten-second cycle. The 59.2 Hz sweep
+completes 592 cycles over the loop. [Approach](../gallery/animated/approach.ps)
 holds the starting pose before zero. At t=9, altitude and thrust reach zero
 and both skids are at y=110. The last three seconds show the landed craft.
 

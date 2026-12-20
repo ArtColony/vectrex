@@ -17,7 +17,11 @@ resolution master. A 600 × 900 page and matching /Size work for portrait.
 4. Use [type.ps](../examples/type.ps) for ordinary show and beam text.
    Inspect labels at delivery resolution. Plan about 8/9 cap height per byte.
 5. Move geometry with vx.time as in [orbit.ps](../examples/orbit.ps).
-   Use /Quiet true for fixed technical plates. Start with two history samples
+   Use /Quiet true for fixed technical plates. On a moving display, /Pulse
+   sets the white spot and /Ripple varies illumination through the sweep.
+   The 0.2 tube uses an inset, curved viewport, so avoid aligning direct
+   page overlays to beam coordinates near the edges. For planar work
+   set /Glass 0. Use /Haze 0 on laser to isolate the projected lines. Start with two history samples
    then lengthen the trail only if it contributes to the gesture.
 
 Add a gallery source under gallery/static or gallery/animated. Add its

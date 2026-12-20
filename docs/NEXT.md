@@ -1,8 +1,8 @@
-# Continuation brief · 0.1.0
+# Continuation brief · 0.2.0
 
 Start on main, make one small branch per change, and keep the four studies
 of the instrument in sync. [Live gallery](https://artcolony.github.io/vectrex/)
-and [verified Pages deployment](https://github.com/ArtColony/vectrex/actions/runs/50552353962)
+and [verified Pages deployment](https://github.com/ArtColony/vectrex/actions/runs/50576913242)
 are public. Code changes on main rerender the exhibition. Markdown-only pushes
 leave its media in place. The release number labels this library API. No
 upstream fork, registry release or hardware interface was created.
@@ -11,7 +11,8 @@ upstream fork, registry release or hardware interface was created.
 
 - Run scripts/bootstrap.sh for PSCat **0.8.0** and psanim **0.3.0**. Use
   the [README commands](../README.md#render) for the Python environment.
-  `python tests/check.py`, `python scripts/render.py`, `python scripts/site.py`,
+  `python tests/check.py`, `python scripts/render.py`, `python tests/flicker.py`,
+  `python scripts/site.py`,
   `python scripts/review.py build/*.mp4` and `python tests/live.py` were exercised.
   Use stdin with psanim to keep library paths relative to the repository.
 - Preserve vx.render, vx.path, vx.line, vx.dwell, vx.text, vx.outline,
@@ -22,15 +23,17 @@ upstream fork, registry release or hardware interface was created.
 - Start tuning with [machines.ps](../gallery/static/machines.ps). Set Gamma
   to 1 and Exposure to 1, then adjust geometry and power before changing
   halo. Gamma acts on dose before exponential compression. Multiple colours
-  at a crossing are order dependent. Individual path groups have a single
-  time stamp. Scope trails resolve into separate samples under rapid motion.
+  at a crossing are order dependent. The base exposure is timed per group.
+  The fresh tip follows the individual chords. Scope trails resolve into
+  separate samples under rapid motion.
 - The present limits are 12 temporal samples, 8192 entries and 100000 points
-  per sample. [Measured wall times](review.md) were .35–1.20 s per still and
-  10–31.5 s per movie. The full-size Depths still used about 38 MB peak RSS.
+  per sample. [Measured wall times](review.md) were .31–.84 s per still and
+  8.25–23.74 s per movie. The full-size Depths still used about 50 MB peak RSS.
   Huge cubic paths can exhaust host resources before point validation.
   Profile the real jobs before changing allocation or batching.
-- The quiet scope and wireframe depth read well. The camera surface is
-  stylized. Seek a human review of perceived phosphor realism, movement at
+- The plate now bends the drawing. Compare /Quiet true and the active
+  beam before changing the pulse. The smooth laser haze is stylized. Seek
+  a human review of perceived phosphor realism, movement at
   normal viewing distance and the mix on speakers. No claim of photometric
   calibration. Confirm licensing and naming before offering reuse rights.
 

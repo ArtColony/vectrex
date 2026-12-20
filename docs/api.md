@@ -1,4 +1,4 @@
-# Vectrex 0.1.0 API
+# Vectrex 0.2.0 API
 
 Load `(lib/vectrex.ps) run` once per program, from the repository root. The
 library defines VX (inspect VX /Version get), vx.render, vx.font and the
@@ -45,22 +45,25 @@ geometry while beam dimensions remain in viewport units.
 | Key | Default | Range and meaning |
 |---|---|---|
 | Size | [960 640] | width and height each 1–8192 units, either orientation |
-| Black | [.019 .030 .044] | RGB bed, components 0–1 |
-| Palette | [[.81 .93 1]] | nonempty array of RGB triples in 0–1 |
+| Black | [.068 .081 .103] | RGB bed, components 0–1 |
+| Palette | [[.72 .90 1]] | nonempty array of RGB triples in 0–1 |
 | Width | 1.24 | .15–10 viewport units |
 | Halo | 1 | 0–4 wide-pass gain |
-| Glass | 1 | 0–2 optical bed gain, zero selects flat Black |
+| Glass | 1 | 0–2 optical bed gain, zero selects flat Black and bypasses tube warp, lip and diffuse scatter |
 | Exposure | 1 | 0–6 global gain |
 | Gamma | 1 | .5–2 shaping exponent denominator |
 | Speed | 1 | .05–20 initial pen speed |
 | Budget | 30000 | 1–10 million equivalent distance units per sweep |
-| Hz | 60 | 1–500 refresh cycles per second |
-| Ripple | .027 | 0–.2 fractional ripple |
-| Quiet | false | true disables ripple and jitter |
+| Hz | 55.8 | 1–500 refresh cycles per second |
+| Ripple | .33 | 0–.45 scan modulation strength |
+| Pulse | 1 | 0–2 fresh tip and tail strength, zero disables both |
+| Haze | 0 | 0–2 projection fan and source gain, laser defaults to 1 |
+| Grid | 0 | 0–1000 graticule spacing in viewport units, zero omits it |
+| Quiet | false | true disables ripple, jitter and pulse and holds haze phase still |
 | Corner | .42 | 0–6 units of turn rounding |
 | Kick | 0 | 0–4 units of forward overshoot and point compensation on rounded turns |
 | Retrace | 0 | 0–.4 return leakage |
-| Jitter | .1 | 0–3 units of trajectory displacement |
+| Jitter | .21 | 0–3 units of trajectory displacement |
 | Seed | 71 | 0–2147483647 phase and glass seed |
 | Time | 0 | −10 million to 10 million seconds |
 | Samples | 1 | integer 1–12, including present |

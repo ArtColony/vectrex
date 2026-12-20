@@ -1,0 +1,163 @@
+% Instantaneous scan and optically integrated trace.
+VX begin
+/v.log {
+  % Paged geometry table for the current sweep.
+  v.power 0 gt v.cost v.start gt and { /v.emitting true store } if
+  v.logged 256 mod 0 eq { v.steps v.logged 256 idiv 256 array put } if
+  [ 5 1 roll v.start v.cost v.ink v.power v.speed sqrt div v.weight ]
+  v.steps v.logged 256 idiv get v.logged 256 mod 3 -1 roll put
+  /v.logged v.logged 1 add store
+} bind def
+/v.getstep { dup 256 idiv v.steps exch get exch 256 mod get aload pop } bind def
+/v.next {
+  v.getstep /v.mass exch def /v.flux exch def /v.inkNow exch def
+  /v.to exch def /v.from exch def
+  /v.y1 exch def /v.x1 exch def /v.y0 exch def /v.x0 exch def
+} bind def
+/v.xy {
+  dup v.x1 v.x0 sub mul v.x0 add exch v.y1 v.y0 sub mul v.y0 add
+} bind def
+/v.outer {
+  v.mode /mono eq { .054 .43 1 setrgbcolor } {
+    v.mode /scope eq { .025 .89 .44 setrgbcolor } {
+      v.tint aload pop setrgbcolor
+    } ifelse
+  } ifelse
+} bind def
+/v.pass {
+  % Leave path intact for the next optical radius.
+  v.e mul neg 2.718281828 exch exp 1 exch sub setalpha
+  v.wt mul setlinewidth gsave stroke grestore
+} bind def
+/v.paint {
+  aload pop /v.geom exch def /v.star exch def setlinecap /v.at exch def
+  /v.wt exch Width mul def /v.tint exch def
+  /v.lag v.phase v.at v.period div 360 mul sub def
+  /v.mod v.lag cos .78 mul v.lag 2 mul v.t 540 mul add sin .65 mul add def
+  /v.e exch v.gain mul v.mod Ripple mul 1 add mul 1 Gamma div exp def
+  v.e .001 gt {
+    gsave
+      /v.angle v.t 360 mul 4.6 mul Seed add v.at 13 mul add def
+      v.angle sin Jitter mul v.angle 2 mul cos Jitter mul translate
+      newpath /v.geom load uappend
+      v.outer
+      /v.core v.e def
+      /v.e v.e Halo mul v.star { .43 mul } if def
+      13 .011 v.pass 11 .014 v.pass 9 .021 v.pass 7.5 .028 v.pass
+      6.2 .039 v.pass 5.1 .052 v.pass 4.25 .075 v.pass
+      3.6 .088 v.pass 3 .11 v.pass
+      /v.e v.core def
+      v.tint aload pop setrgbcolor
+      2.33 .18 v.pass 1.74 .42 v.pass 1.21 1.1 v.pass
+      v.tint { dup 1 exch sub v.mode /mono eq { .91 } { .61 } ifelse mul add } forall setrgbcolor
+      .78 1.36 v.pass
+    grestore
+  } if
+} bind def
+
+% A finite shutter catches one fresh tip. Integrate backward only on
+% strokes, including partial segments. Clock gaps remain dark.
+/v.spark {
+  gsave
+    1 setlinecap 1 setlinejoin
+    /v.tint v.inkNow def /v.wt Width v.mass mul def
+    /v.e v.flux v.peak mul Pulse mul 2.3 min def
+    Haze 0 gt {
+      0 setlinecap newpath v.origin v.emitter moveto v.hx v.hy lineto
+      v.tint aload pop setrgbcolor
+      12 .024 Haze mul v.pass 5 .06 Haze mul v.pass 1 .38 Haze mul v.pass
+    } if
+    v.outer
+    newpath v.hx v.hy .025 0 360 arc
+    28 -1 4 {
+      dup dup mul 24 add 1.55 exch div v.pass
+    } for
+    v.tint aload pop setrgbcolor 5.2 .56 v.pass
+    1 1 1 setrgbcolor 3.1 2.1 v.pass
+  grestore
+} bind def
+/v.fresh {
+  /v.head v.phase 360 div dup floor sub v.period mul def
+  /v.tail v.period .051 mul 440 min def
+
+  0 1 v.logged 1 sub {
+    v.next
+    /v.dt v.to v.from sub def
+    v.dt 0 gt v.flux 0 gt and {
+      /v.when v.from v.head gt { v.head v.period add } { v.head } ifelse def
+      v.from v.when le v.to v.when v.tail sub ge and {
+        /v.a v.when v.tail sub v.from sub v.dt div 0 max def
+        /v.b v.when v.from sub v.dt div 1 min def
+        gsave
+          /v.tint v.inkNow def /v.wt Width v.mass mul def
+          0 setlinecap
+          /v.pieces v.b v.a sub v.dt mul 8 mul v.tail div ceiling 1 max def
+          1 1 v.pieces {
+            /v.i exch def
+            /v.end v.a v.b v.i v.pieces div vx.mix def
+            /v.heat 1 v.when v.from sub v.dt v.end mul sub v.tail div sub 0 max def
+            /v.e v.heat v.sq v.flux mul Pulse mul v.peak mul v.mass mul 2 min def
+            newpath v.a v.b v.i 1 sub v.pieces div vx.mix v.xy moveto v.end v.xy lineto
+            v.outer 14 .038 v.pass 8 .11 v.pass 4 .29 v.pass
+            v.inkNow aload pop setrgbcolor 2.5 .74 v.pass
+            1 1 1 setrgbcolor 1.25 1.6 v.pass
+          } for
+        grestore
+        v.to v.head ge v.from v.head le and {
+          v.b v.xy /v.hy exch def /v.hx exch def v.spark
+        } if
+      } if
+    } if
+  } for
+} bind def
+/v.cone {
+  % The illuminated volume widens away from the projection aperture.
+  v.e mul setalpha
+  newpath 0 0 moveto v.distance exch 2 div 2 copy lineto neg lineto closepath fill
+} bind def
+/v.rays {
+  gsave
+    0 setlinecap
+    /v.spacing v.period 125 div def /v.pick v.spacing .3 mul def
+    0 1 v.logged 1 sub {
+      v.next
+      v.to v.pick ge {
+        /v.pick v.pick v.spacing add def
+        v.flux 0 gt {
+          /v.vis v.phase v.to v.period div 360 mul sub cos 1 add .5 mul def
+          v.inkNow aload pop setrgbcolor
+          /v.e v.vis v.sq v.sq .19 add Haze mul v.flux mul v.peak mul 1.5 min def
+          /v.wt 1 def
+          /v.dx v.x1 v.origin sub def /v.dy v.y1 v.emitter sub def
+          /v.distance v.dx v.dy v.dist def
+          v.distance 1 gt {
+            gsave v.origin v.emitter translate v.dy v.dx atan rotate
+              40 .021 v.cone 19 .035 v.cone 8 .048 v.cone
+              newpath 0 0 moveto v.distance 0 lineto 2 .067 v.pass .85 .107 v.pass
+            grestore
+          } if
+        } if
+      } if
+    } for
+    % Orifice and scattered light have different widths. Let the outer
+    % rays converge on the point without accumulating round end caps.
+    1 setlinecap newpath v.origin v.emitter .01 0 360 arc
+    /v.e Haze v.peak mul 1.7 min def /v.wt 1 def .35 .56 1 setrgbcolor
+    86 -2 6 { dup dup mul 96 add 18 exch div v.pass } for
+    .73 .86 1 setrgbcolor 9 .74 v.pass 6 1.34 v.pass
+    1 1 1 setrgbcolor 4 3 v.pass
+  grestore
+} bind def
+/v.expose {
+  /v.period 1 v.cost max def
+  /v.phase v.t Hz mul 360 mul Seed add
+    v.t 360 mul 1.6 mul sin 9 mul add def
+  Quiet { /v.phase Seed def } if
+  v.age 0 eq Haze 0 gt and v.emitting and {
+    /v.origin v.w .513 mul def /v.emitter v.h .035 mul def v.rays
+  } if
+  1 setlinejoin
+  0 1 v.num 1 sub { v.q exch get v.paint } for
+  v.age 0 eq Pulse 0 gt and v.emitting and { v.fresh } if
+} bind def
+end

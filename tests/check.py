@@ -20,7 +20,7 @@ def run(*args, data=None):
 def still(scene, options="", width=128, height=96):
     code = f"""(lib/vectrex.ps) run
 /mono << /Size [{width} {height}] /Glass 0 /Black [0 0 0]
-  /Jitter 0 /Ripple 0 {options} >> {{ {scene} }} vx.render showpage"""
+  /Jitter 0 /Ripple 0 /Pulse 0 {options} >> {{ {scene} }} vx.render showpage"""
     run(cat, "--page", f"{width}x{height}", "--png", png, "-", data=code.encode())
     return np.asarray(Image.open(png).convert("RGB"))[::-1].astype(float)
 
@@ -76,6 +76,32 @@ def temporal():
     assert (tmp/"tiny.mp4").stat().st_size > 512
 
 
+def scan():
+    # A seed angle selects the position in the ordered sweep at t=0.
+    line = "10 48 118 48 vx.line"
+    def tip(angle):
+        image = still(line, f"/Pulse 1 /Seed {angle}")
+        return np.argmax(image[45:51, :, 0].sum(axis=0))
+    assert 20 < tip(90) < 48 and 75 < tip(270) < 100
+    # The scanner is travelling blank in the middle of this sweep.
+    jump = "10 48 30 48 vx.line 98 48 118 48 vx.line"
+    blank = still(jump, "/Pulse 1 /Seed 215")
+    assert blank[:, 56:72].max() == 0
+    assert np.array_equal(blank, still(jump))
+    # At phase zero the previous sweep still leaves a short luminous tail.
+    assert still(line, "/Pulse 1 /Seed 0")[:, -14:].sum() > still(line)[:, -14:].sum()
+    for mode in ("mono", "scope", "color", "laser"):
+        program = """<< /Size [240 160] /Duration 1 /FPS 30 >> animation
+        (lib/vectrex.ps) run /scene { /MODE << /Size [240 160] /Samples 2
+        /Time now /Quiet QUIET >> { 20 70 220 70 vx.line
+        120 80 48 0 360 arc vx.path 72 80 2 vx.dwell } vx.render } def"""
+        active = program.replace("MODE", mode).replace("QUIET", "false").encode()
+        quiet = active.replace(b"false", b"true")
+        assert np.array_equal(movie(quiet, 0, 30), movie(quiet, .1, 30))
+        assert not np.array_equal(movie(active, 0, 30), movie(active, .1, 30))
+        assert np.array_equal(movie(active, .5, 30), movie(active, .5, 24))
+
+
 def audio():
     score.generate(tmp)
     data = tmp/"garden.csv"
@@ -102,8 +128,8 @@ def audio():
 def machines():
     run(cat, "--png", png, "gallery/static/machines.ps")
     im = np.asarray(Image.open(png).convert("RGB"))
-    for k, (rgb, pixels) in enumerate([([13,17,21],9785), ([13,31,25],13882),
-                                        ([15,14,22],10202), ([9,8,10],8567)]):
+    for k, (rgb, pixels) in enumerate([([16,23,37],20806), ([12,44,32],27873),
+                                        ([28,28,32],20244), ([29,29,30],20202)]):
         x, y = k%2*600, k//2*400
         panel = im[y:y+400,x:x+600]
         assert np.allclose(panel.mean((0,1)), rgb, atol=2.5)
@@ -122,6 +148,6 @@ with tempfile.TemporaryDirectory() as folder:
             movie(example.read_bytes(), .25, 30)
         else:
             run(cat, "--png", png, example)
-    for check in [geometry, temporal, audio, machines]:
+    for check in [geometry, temporal, scan, audio, machines]:
         check()
         print(check.__name__, "ok")

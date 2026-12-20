@@ -1,0 +1,82 @@
+% Secondary light reflected through the thickness of the screen.
+% Accumulate energy on a coarse grid, then spread it in two axes.
+VX begin
+/v.splat {
+  /v.iy exch v.pitch div 3 add floor cvi def
+  /v.ix exch v.pitch div 3 add floor cvi def
+  v.ix 0 ge v.ix v.cols lt and v.iy 0 ge and v.iy v.rows lt and {
+    /v.pos v.iy v.cols mul v.ix add def
+    v.reds v.pos 2 copy get v.aR add put
+    v.greens v.pos 2 copy get v.aG add put
+    v.blues v.pos 2 copy get v.aB add put
+  } if
+} bind def
+/v.tap {
+  /v.ix exch def
+  /v.sR v.sR v.reds v.ix get v.k mul add def
+  /v.sG v.sG v.greens v.ix get v.k mul add def
+  /v.sB v.sB v.blues v.ix get v.k mul add def
+} bind def
+/v.blur {
+  /v.delta exch def
+  v.cols v.rows {
+    v.cols mul add /v.index exch def
+    /v.sR 0 def /v.sG 0 def /v.sB 0 def
+    -4 1 4 {
+      /v.n exch def /v.k v.weights v.n abs get def
+      v.index v.delta v.n mul add 0 max v.last min v.tap
+    } for
+    v.sR v.sG v.sB
+  } 3 kernelarrays
+  /v.blues exch def /v.greens exch def /v.reds exch def
+} bind def
+/v.lookup {
+  /v.buf exch def
+  v.buf v.idx get v.left mul v.buf v.idx 1 add get v.fx mul add v.low mul
+  v.buf v.nextrow get v.left mul v.buf v.nextrow 1 add get v.fx mul add v.fy mul add
+  dup .88 add div
+} bind def
+/v.pool {
+    /v.pitch 9 v.w v.h max 250 div max def
+    /v.cols v.w v.pitch div ceiling cvi 6 add def
+    /v.rows v.h v.pitch div ceiling cvi 6 add def
+    /v.last v.rows v.cols mul 1 sub def
+    /v.weights [.26 .21 .11 .04 .01] def
+    v.cols v.rows { pop pop 0 0 0 } 3 kernelarrays
+    /v.blues exch def /v.greens exch def /v.reds exch def
+} bind def
+/v.deposit {
+  40 dict begin
+    0 1 v.logged 1 sub {
+      v.next
+      /v.len v.x1 v.x0 sub v.y1 v.y0 sub v.dist def
+      /v.samples v.len v.pitch div 1.5 mul ceiling 1 max 256 min def
+      /v.charge v.len .001 lt { v.to v.from sub sqrt 8 mul } { v.len } ifelse
+        v.pitch div v.samples div v.flux mul v.mass mul v.gain mul Halo mul def
+      v.mode /mono eq { .014 .18 1 } {
+        v.mode /scope eq { .015 .62 .22 } { v.inkNow aload pop } ifelse
+      } ifelse
+      /v.aB exch v.charge mul def /v.aG exch v.charge mul def /v.aR exch v.charge mul def
+      1 1 v.samples { .5 sub v.samples div v.xy v.splat } for
+    } for
+  end
+} bind def
+/v.scatter {
+  32 dict begin
+    1 v.blur v.cols v.blur
+    gsave
+      v.w v.h scale .32 setalpha
+      /v.sw v.w 2 div ceiling cvi def /v.sh v.h 2 div ceiling cvi def
+      v.sw v.sh [v.sw 0 0 v.sh 0 0] {
+        /v.fy exch .5 add 2 mul v.pitch div 2.5 add def
+        /v.fx exch .5 add 2 mul v.pitch div 2.5 add def
+        /v.idx v.fy floor cvi v.cols mul v.fx floor cvi add def
+        /v.nextrow v.idx v.cols add def
+        /v.fx v.fx dup floor sub def /v.fy v.fy dup floor sub def
+        /v.left 1 v.fx sub def /v.low 1 v.fy sub def
+        v.reds v.lookup v.greens v.lookup v.blues v.lookup
+      } 3 kernelimage
+    grestore
+  end
+} bind def
+end

@@ -1,0 +1,76 @@
+% A smoked faceplate viewed just off axis. Same eighth-power contour
+% for the raster glass and the aperture clipping the vector image.
+VX begin
+/v.sq { dup mul } bind def
+/v.eight { v.sq v.sq v.sq } bind def
+/v.radius { v.eight exch v.eight add sqrt sqrt sqrt } bind def
+/v.plate {
+  /v.r v.u v.v v.radius def
+  /v.fall 1 v.r v.r mul .34 mul sub v.r v.eight .46 mul sub def
+  /v.edge v.r .94 sub 115 mul def
+  /v.fascia 1 v.edge sub 0 max 1 min def
+  /v.diffuse v.u .26 add v.sq v.v .35 add v.sq 2 mul add def
+  /v.ambient 1 v.diffuse 3 mul 1 add div .46 mul .84 add def
+  % Long curved reflection in the coating, rapidly lost toward the centre.
+  /v.strip v.v .78 add v.u .064 mul add v.u v.sq .123 mul sub def
+  /v.reflex 1 v.strip 32 mul v.sq 1 add div
+    1 v.u .42 add 2.7 mul v.sq 1 add div mul .075 mul def
+  /v.rim 1 v.edge 2.1 sub v.sq 6 mul 1 add div
+    v.v .5 mul .55 add mul .12 mul .018 add def
+  /v.shade v.fall v.ambient mul v.fascia mul Glass mul def
+  /v.glint v.reflex v.fascia mul v.rim 1 v.fascia sub mul add
+    v.grain .021 mul add Glass mul def
+  v.red v.shade mul v.glint add
+  v.green v.shade mul v.glint add
+  v.blue v.shade mul v.glint 1.08 mul add
+} bind def
+/v.face {
+  v.c begin
+    Black aload pop /v.blue exch def /v.green exch def /v.red exch def
+    Glass 0 eq { v.red v.green v.blue setrgbcolor 0 0 v.w v.h rectfill } {
+      gsave v.w v.h scale
+      /v.nx v.w ceiling cvi def /v.ny v.h ceiling cvi def
+      v.nx v.ny [v.nx 0 0 v.ny neg 0 v.ny] {
+        /v.j exch def /v.i exch def
+        /v.u v.i .5 add v.nx div 2 mul 1 sub def /v.v v.j .5 add v.ny div 2 mul 1 sub def
+        /v.grain v.i 231.13 mul v.j 485.37 mul add Seed add
+          dup mul .000135713 mul dup floor sub .5 sub def
+        v.tube { v.plate } {
+          /v.fog v.grain .48 mul 1 add Glass mul def
+          v.red v.fog mul v.green v.fog mul v.blue v.fog mul
+        } ifelse
+      } 3 kernelimage grestore
+    } ifelse
+    v.tube {
+      newpath 0 2 358 {
+        /v.deg exch def
+        /v.rad .94 v.deg cos v.deg sin v.radius div def
+        v.deg cos v.rad mul 1 add v.hw mul
+        v.deg sin v.rad mul 1 add v.hh mul
+        v.deg 0 eq { moveto } { lineto } ifelse
+      } for closepath clip newpath
+    } if
+    Grid 0 gt { v.grid } if
+  end
+} bind def
+
+% Deflection in normalized aperture space. Limit the bend off-screen.
+/v.project {
+  v.tube {
+    /v.v exch v.hh div 1 sub def /v.u exch v.hw div 1 sub def
+    /v.zoom .914 v.u v.sq v.v v.sq add 2.6 min .034 mul sub def
+    v.u v.zoom mul 1 add v.hw mul v.v v.zoom mul 1 add v.hh mul
+  } if
+} bind def
+/v.grid {
+  gsave
+    .004 .016 .018 setrgbcolor .68 setalpha 1.24 setlinewidth
+    v.hw v.hh translate
+    2 {
+      -7 1 7 { Grid mul dup v.h neg moveto v.h lineto } for
+      -35 1 35 { Grid mul 5 div dup -4 moveto 4 lineto } for
+      90 rotate
+    } repeat stroke
+  grestore
+} bind def
+end

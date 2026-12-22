@@ -1,14 +1,15 @@
-# Vectrex 0.2.0 API
+# Vectrex 0.3.0 API
 
 Load `(lib/vectrex.ps) run` once per program, from the repository root. The
-library defines VX (inspect VX /Version get), vx.render, vx.font and the
+library defines VX (inspect VX /Version get), vx.render, vx.schedule, vx.font and the
 RelayNine font. Reserve those names and the v. and vx. prefixes inside
 drawing callbacks. From left to right, inputs precede the arrow and outputs
 follow it. A dash denotes an empty stack effect on that side.
 
 | Word | Stack | Contract |
 |---|---|---|
-| vx.render | profile options procedure → – | /mono, /scope, /color or /laser, dictionary and balanced scene. Clips and paints at the entry CTM, without showpage. |
+| vx.render | profile options procedure → – | A profile from the table below, dictionary and balanced scene. Clips and paints at the entry CTM, without showpage. |
+| vx.schedule | profile options procedure seconds → starts | Compile an elastic refresh plan for a positive duration up to 120 seconds. [Recipe](authoring-guide.md#elastic-refresh). |
 | vx.font | base rgb → fontdict | Unscaled outline font and RGB array. Register with definefont. [Example](../examples/type.ps). |
 
 The remaining words are visible inside the scene. Each historical evaluation
@@ -34,6 +35,24 @@ zero. Setters last until changed within that sample, across gsave/grestore.
 | vx.mix | a b u → value | Linear interpolation, u=0 at a, u=1 at b. Extrapolates. |
 | vx.cue | start end → u | Clamped smoothstep at vx.time, seconds, use end greater than start. |
 | vx.wave | n stride proc → – | Consume current path. Sample proc (u → x y) at n+1 positions from 0 through 1. n integer 1–65536, stride positive nominal distance per step in artwork units. Restores speed. |
+| vx.sweep | n stride proc → – | Equal-time waveform. Evaluate proc (u → x y) n+1 times. Set speed per chord relative to stride, clamp to .05–20, restore speed. Same n and stride constraints as vx.wave. |
+| vx.glyphs | x y height bytes style → – | Apply style (byte index → –) before tracing each Relay Nine character. Advances stay at 8/9 height. |
+| vx.endhold | hold → – | 0–10 units. Physical mode adds a hold at each drawn subpath end. |
+| vx.response | u → factor | Normalized damped deflection response for nonnegative time in recovery units. |
+
+## Modes and profiles
+
+| Profiles | Default /Mode | Style |
+|---|---|---|
+| /mono, /scope, /color, /laser | /Artistic | Existing four renderers and original defaults |
+| /console, /arcade, /prism | /Physical | Home monochrome, compensated monochrome, colour arcade |
+| /bench, /radar, /terminal | /Physical | Analog scope, two-colour radar, refreshed terminal |
+
+Override /Mode with /Ideal for geometry alone. It preserves ink and
+line width, suppressing the tube, current, history and timing. Use /Artistic
+for the original illuminated path and /Physical for timed traversal. Use
+/laser in artistic mode for a projected beam. The physical renderer models
+phosphor. It has no projector fan.
 
 ## Options
 
@@ -71,14 +90,53 @@ geometry while beam dimensions remain in viewport units.
 | Fast, Slow | .012, .065 | .001–1 and .001–3 seconds respectively |
 | Tail | .2 | 0–1 fraction in slow component |
 
-Profile deltas are in [v.modes](../lib/vectrex.ps). Inspect
+Artistic mode uses Samples, Step, Pulse, Ripple, Haze, Corner and Kick.
+Physical mode takes history at actual cycle boundaries. Quiet removes jitter
+there, leaving genuine shutter beats intact. To compare without flicker use
+/Ideal or artistic /Quiet true.
+
+### Timed mode options
+
+Defaults in this table are base settings. Read the [six overrides](../lib/physics.ps)
+for each physical preset. One nominal unit of time is 1 / (Budget × Hz)
+seconds. Use [the model](physics.md) for the exact timing and optical response.
+
+| Key | Base | Contract |
+|---|---|---|
+| Plan | null | Fixed deadline, or the unchanged starts array from vx.schedule |
+| Shutter | .015 | .00001–.5 seconds ending at Time |
+| History | 6 | 1–90 whole sweeps including the partial current sweep |
+| Flight | 0 | 0–1000 minimum nominal chord length before speed adjustment |
+| Compensate | 0 | 0–1 speed exponent in current compensation |
+| Turn | .3 | 0–50 nominal time units per right angle |
+| Settle | 4 | 0–2000 blank units after a jump |
+| Ignition, Extinction | 0, 0 | 0–200 and 0–500 units of reduced drive at start and residual drive during flyback |
+| Ring, Recovery | .14, 5 | 0–30 displacement gain and 0–500 nominal settling units. Recovery has a .001 internal floor. |
+| Vertical | 1.15 | .2–5 multiplier for vertical ringing amplitude and time |
+| Edge, Bloom | .18, .24 | 0–2 focus variation and 0–2 intensity-dependent spot growth |
+| After | null | Optional slow-component RGB triple, same ink by default |
+| Probe | null | Optional [x y radius] in projected viewport units, radius positive |
+| Meter | {} | Balanced annotation procedure called once after painting, inside the aperture |
+
+Inside Meter, Vectors counts nonzero drawn chords, Distance sums their
+projected lengths and Energy gives the planned cycle's drive-seconds up
+to the deadline. Draw and Blank are requested durations in seconds, including
+holds and settling respectively. Period is the actual interval. Start and
+Clock are sweep start and shutter close. These values describe the current
+list, even if the shutter closes early. With a probe, LocalEnergy sums
+drive-seconds in the disc up to shutter close over the bounded history,
+Excitation measures the undecayed remainder and Captured measures the
+integrated light before optical gain. These three values are zero without
+a probe. See [the example](../examples/physical.ps).
+
+Original profile deltas are in [v.modes](../lib/vectrex.ps). Inspect
 `VX /v.modes get /scope get ==`. Color and laser slots go from white through
 cyan, red, gold, green and violet. Options override profile values.
 Unknown keys, out-of-range settings, excessive geometry or extra operands
 raise errors. Invalid types, missing profiles and bad indices can also
 produce normal interpreter errors. No silent fallback to a different profile.
 
-Limit each sample to 8192 queue entries (including kick and leakage) and
+In artistic mode limit each sample to 8192 queue entries (including kick and leakage) and
 100000 visited points, coordinates within ±100000 after transformation.
 Flattening happens before that visit check. Use trusted artwork and normal
 host resource limits. A scene must leave the operand and dictionary stacks

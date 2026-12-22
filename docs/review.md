@@ -1,3 +1,110 @@
+# Studio log · 0.3.0
+
+## What changed after watching
+
+First reproduced the eight original works and tested the landed probe on
+0.2.0. Reviewed all twelve new compositions as stills and full-length 15 fps
+drafts, revised them, then decoded and inspected the final 30 fps exports.
+An independent reviewer compared both rounds with hardware images and
+measured playback changes. Our review used sequences, selected full-size
+frames, time sheets and measurements on the decoded movies. It did not
+include a real-time screening on physical CRT hardware or a listening panel.
+The [gallery recipes](physics-gallery.md) describe what to watch in each film.
+
+| Study | Draft and revision |
+|---|---|
+| Dwell | A point showed hard steps and a long fast stroke had visible joints. Smoothed spot passes, grouped adjacent similar chords, aligned the labels and strengthened the moving point. |
+| Geometry | Early sweeps looked equally bright at different ages. We separated the drawing deadline from observation age and tested the decay after extinction. Scaled the broad loops as they rotate and put red vertices inside the cool ribbons. |
+| Persistence | Kept the green shared across panels after the first pass showed readable separation without a hue cue. Reduced the moving dot's hold and shortened the caption. |
+| Arcade | Rocks crossed the score around 5–8 seconds. Lowered their ceiling, moved the wire cage and reduced rock intensity to favour the projectiles. Compare the isolated bright shots in [ZKM's cabinet photographs](https://zkm.de/en/asteroids-0). |
+| Budget | The separation between the two timed ships was already clear. Removed misleading wording about the beacons orbiting. They appear and disappear at fixed positions. |
+| Retrace | Bright leaks filled the letters. Reduced the exaggerated rise and extinction intervals while keeping the return path visible when the route changes. |
+| Scope | The X–Y study showed several parallel stripes compared with the [Lizen scope photograph](https://commons.wikimedia.org/wiki/File:Lissajous_figure_scope_1.jpg). Slowed phase motion and shortened the tail. The single shot lasted one bright proxy frame. A 0.1× replay now shows the decay for about a second. |
+| Type | Overlapping lines of typing distracted from the beam order. Staggered the rows and restored a greener terminal palette. |
+| Deflection | The exaggerated response ran close to the bezel. Reduced the gain and added a short blank settling interval. The hook remains visible. |
+| Camera | The draft's 15 fps sampling hid half of the 120 fps changes. Adjusted row labels and verified every cadence at 30 fps. |
+| Synth | The oscillator looked like a clean sine. Increased the modulation from 1.8 to 81 degrees at full input, reduced the pulse diameter and sampled the soundtrack at each visit with signalat. |
+| Museum | The first radar fan had equally spaced stripes and dotted regular returns. Compared with [Telefunken](https://commons.wikimedia.org/wiki/File:PPI-scope.jpg), weakened the spokes, added clustered echoes and changed the caption to rotation rate. Some regular spokes remain visible. |
+
+## Stationary spacecraft
+
+The Beam Has a Budget uses the same ship geometry, position and power
+in each panel. The 52 Hz limit falls to approximately 19 Hz in the timed
+panels with 20 beacons. Each number is measured from decoded local video at
+30 fps. Each crop uses the same fixed mask from the idle interval. See
+[tests/exhibition.py](../tests/exhibition.py) for coordinates.
+
+| Panel | Idle mean | Loaded mean | Return mean | Idle step | Loaded step | Return step |
+|---|---:|---:|---:|---:|---:|---:|
+| Original artistic attenuation | 163.85 | 141.04 | 163.63 | 15.42 | 17.85 | 16.70 |
+| Timed, short tail | 166.01 | 103.11 | 166.14 | 6.70 | 72.94 | 6.18 |
+| Timed, long tail | 168.71 | 118.50 | 168.70 | 1.37 | 22.80 | 1.07 |
+
+Mean is luma on the 0–255 scale. Step is the mean absolute difference per
+lit pixel from one frame to the next. Samples cover 27 frames each from
+0, 4.6 and 9.1 s. The strongest non-DC bin of the timed ship's mean moves
+from 7.78 to 11.11 Hz and back, consistent with sampling a 52 then 19 Hz
+refresh at 30 fps. The original model stays at 7.78 Hz. Short records have
+coarse spectral resolution. The high loaded variation deliberately
+demonstrates local under-refresh. It is not a recommended default.
+
+## Hardware comparison and controls
+
+Re-run `python tests/exhibition.py` after a full render. Pass the local
+640 × 480, 25 fps transcode of [Time/Energy Object](https://commons.wikimedia.org/wiki/File:Vector_Synthesis-_Time-Energy_Object.webm)
+as an optional first argument. The old Approach probe remains at 13.22/255
+before and after this release. The real Vectrex rail measures 12.98.
+Whole-frame brightness CV is 0.78% in Approach and 0.21% on the reference.
+Their strongest non-DC bins are 4.29 and 0.50 Hz respectively. The low
+reference bin can include scene drift. No refresh rate or phosphor lifetime
+can be identified uniquely from these two recordings.
+
+Over the first 90 frames of Dwell, the four- and seven-spoke areas measured
+10.25 and 11.33 levels of local change. Their strongest mean-luma bin was
+10 Hz, where a 50 Hz scan aliases at 30 fps. The seven-way intersection
+averaged 219 peak luma versus 153 on its right arm. The slow, normal and fast
+lines averaged 225, 183 and 97. The upper hold's footprint above luma 40
+grew from 77 to 654 pixels between the first and last nine frames of the
+three-second ramp. This area includes both the core and optical halo.
+
+To replicate those spatial measurements, run the following from the root.
+
+```python
+import sys
+sys.path.insert(0, "tests")
+from exhibition import decode, temporal
+d = decode("build/dwell.mp4", 0, 90)
+for x, y in [(372,261), (540,264)]:
+    temporal("hub", d[:,y-28:y+28,x-28:x+28])
+    print(d[:,y-3:y+4,x-3:x+4].max((1,2)).mean(),
+          d[:,y-5:y+6,x+23:x+35].max(1).mean())
+for y in (370,401,432):
+    print(d[:,y-6:y+6,122:309].max(1).mean())
+for start in (0,81):
+    print((d[start:start+9,233:295,82:146] > 40).sum((1,2)).mean())
+```
+
+To measure energy independently of the optics, [tests/physics.py](../tests/physics.py)
+measures a five-unit radius at 50,000 units/s. One crossing gives 0.0002
+drive-seconds, two visits or half speed give 0.0004 and perfect blanking gives
+zero. It verifies a turn hold, ignition and extinction, the analytic shutter
+integral, decay of a single pulse, fixed deadlines, growing workloads and
+identical seeks at four FPS values. In the camera film the four columns
+change 59, 74, 149 and 299 times over 2.5 seconds. The encoded synthesizer
+mix correlates 0.999929 with its WAV at zero lag.
+
+## Release costs
+
+On the ten-core Apple silicon host with pinned CLI releases, the full render
+took 209 seconds summed over the manifest. Dwell took 3.77 s and Museum
+29.29 s. A separate Museum frame at 16.2 s, with all six tubes, used
+39,518,208 bytes peak resident memory as measured by
+`/usr/bin/time -l .tools/bin/psanim frame - --at 16.2 -o build/stack.png < gallery/physics/museum.ps`.
+Parallel movies use multiple interpreters. The 59 MiB gallery contains
+15 films, 15 posters and five still works. Separately rendered 1920 × 1280
+masters took 32.8, 30.7 and 53.0 seconds for Geometry, Synth and Museum
+at CRF 15. They remain local. The 4,110 new frames total 137 seconds.
+
 # Studio log · 0.2.0
 
 ## Photograph and film review

@@ -52,3 +52,28 @@ A second probe for font work is
 Type 3 advances give no drawn line geometry. A future optional font dictionary
 entry returning ordered strokes could carry that information. Relay Nine
 already shares its geometry between both paths. Neither proposal is required.
+
+## 0.3.0 implementation decision
+
+Rechecked the CLI versions, psanim help, the tagged authoring and simulation
+guides, PSCat graphics operators and psanim's signal lookup in
+[reads.rs](https://github.com/PSCatLabs/psanim/blob/v0.3.0/crates/psanim/src/reads.rs).
+A fixed StepRate simulation is available. We retained pure seekable frames
+because bounded replay of the ordered list also handles independent camera
+rates and supports psanim's parallel rendering. The workload prepass can
+live in ordinary program setup. signalat takes a movie-time coordinate even
+when the scene is being evaluated at an earlier beam visit.
+
+PSCat 0.8.0 supports the translated path enumeration, Normal compositing,
+kernelarrays and kernelimage used in the timed backend. No engine edits,
+external rasterizer or additional native runtime are required. A bounded
+log with analytical decay avoids a full per-pixel phosphor update each
+simulation tick. See [precision and cost](physics.md#precision-and-cost)
+for the tradeoffs. The legacy Screen blend probe above still applies.
+
+The gallery workflow divides the manifest between seven Linux jobs and
+merges the distinct outputs using [download-artifact](https://github.com/actions/download-artifact).
+Only the gallery builder publishes a Pages artifact. It checks timing,
+the original landing regression, the loaded ship, camera sample counts
+and soundtrack alignment before publication. The site verifier uses the
+manifest to check every work and playback on two Chrome viewport widths.

@@ -1,4 +1,6 @@
-# Display model
+# Display model · artistic mode
+
+These are the original four profiles. See [timed traversal, physical profiles and hardware evidence](physics.md) for the 0.3 path.
 
 ## Observations and interpretation
 

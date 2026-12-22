@@ -1,8 +1,7 @@
-# Continuation brief · 0.2.0
+# Continuation brief · 0.3.0
 
-Start on main, make one small branch per change, and keep the four studies
-of the instrument in sync. [Live gallery](https://artcolony.github.io/vectrex/)
-and [verified Pages deployment](https://github.com/ArtColony/vectrex/actions/runs/50576913242)
+Start on main, make one small branch per change, and keep the instrument studies in sync. [Live gallery](https://artcolony.github.io/vectrex/)
+and [Pages build](https://github.com/ArtColony/vectrex/actions/runs/50947495293)
 are public. Code changes on main rerender the exhibition. Markdown-only pushes
 leave its media in place. The release number labels this library API. No
 upstream fork, registry release or hardware interface was created.
@@ -26,7 +25,7 @@ upstream fork, registry release or hardware interface was created.
   at a crossing are order dependent. The base exposure is timed per group.
   The fresh tip follows the individual chords. Scope trails resolve into
   separate samples under rapid motion.
-- The present limits are 12 temporal samples, 8192 entries and 100000 points
+- The artistic limits are 12 temporal samples, 8192 entries and 100000 points
   per sample. [Measured wall times](review.md) were .31–.84 s per still and
   8.25–23.74 s per movie. The full-size Depths still used about 50 MB peak RSS.
   Huge cubic paths can exhaust host resources before point validation.
@@ -36,6 +35,19 @@ upstream fork, registry release or hardware interface was created.
   a human review of perceived phosphor realism, movement at
   normal viewing distance and the mix on speakers. No claim of photometric
   calibration. Confirm licensing and naming before offering reuse rights.
+
+## Timed rendering
+
+Read [the new profiles](physics.md), [twelve recipes](physics-gallery.md)
+and [validation log](review.md). Run `python tests/physics.py` before
+rendering, then `python tests/exhibition.py` on the complete outputs.
+Keep local energy accounting independent of optics, camera timing and
+movie FPS. Preserve the original gallery as a second regression target.
+Next experiments worth testing against the same scenes include a linear
+RGB accumulation target, response state carried across short vectors,
+and a recording of a known pulse alongside shutter data. For Agora, reuse
+vx.sweep and the signalat adapter with the existing score as a sync fixture.
+Any storage terminal needs a separately modeled write and erase cycle.
 
 ## Next four branches
 

@@ -38,3 +38,19 @@ Helvetica-Bold from PSCat's [built-in Liberation faces](https://github.com/PSCat
 under [SIL OFL 1.1](https://github.com/PSCatLabs/pscat/blob/v0.8.0/fonts/LICENSE).
 No font files are copied into this checkout. [type.ps](../examples/type.ps)
 demonstrates both Type 3 routes. The tests measure both derived faces.
+
+## Timed lettering
+
+In [Vector Typography](../gallery/physics/type.ps) the style callback receives
+a byte and its zero-based position. For example, the following form progressively
+speeds up the pen without changing the original glyph advances.
+
+```postscript
+.35 vx.endhold
+40 210 64 (R8AX07) { exch pop .31 mul .44 add vx.speed } vx.glyphs
+0 vx.endhold 1 vx.speed
+```
+
+The ordinary stroke program supplies the topology. This keeps timing
+metadata in the renderer so the Type 3 and single-stroke paths retain the
+same glyph source. The hold acts at the ends of physical subpaths.

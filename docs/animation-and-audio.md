@@ -5,7 +5,7 @@ Implement /scene, passing now to /Time. Use vx.time inside the callback so
 that prior exposures sample earlier geometry. The interpreter resets between
 output frames. A random seek reconstructs exactly the same history as a
 sequential sample at equal time. No frame index or wall clock enters decay.
-Use /Quiet true to suppress beam flicker and the moving tip. No autoplay is requested.
+In artistic mode use /Quiet true to suppress beam flicker and the moving tip. No autoplay is requested.
 
 The oldest sample at frame zero can have negative time. Use periodic motion
 for a loop, clamp before zero for a held opening, or omit drawing before zero
@@ -54,5 +54,16 @@ python gallery/audio/score.py
 .tools/bin/psanim frame - --at 9.5 -o build/landed.png < gallery/animated/approach.ps
 ```
 
-The browser receives H.264 MP4 with AAC only on Garden. Source, posters and
+The browser receives H.264 MP4 with AAC on Garden and The Vector Synthesizer. Source, posters and
 local rebuilds remain usable without browser video support.
+
+## Night Bus
+
+The second score uses [synth.py](../gallery/audio/synth.py) for the deterministic
+bass, FM bells, echoes and percussion. See the [analysis parameters](physics-gallery.md#synth).
+In the new movie, `/kick vx.time signalat` reads the low-frequency envelope
+at each virtual visit. psanim's signal word reads the movie clock even inside
+a local time scope. signalat avoids applying the newest features to every
+historical trace. The centre and side screens have separate clocks and the
+same feature file. The renderer muxes the original mono WAV with psanim.
+Omit --audio to keep a silent visualization.

@@ -1,10 +1,17 @@
-# Vectrex · 0.2.0
+# Vectrex · 0.3.0
 
-[Watch the films](https://artcolony.github.io/vectrex/#motion) · [Exhibition](https://artcolony.github.io/vectrex/) · [Authoring guide](docs/authoring-guide.md) · [API](docs/api.md)
+[Watch the films](https://artcolony.github.io/vectrex/#museum) · [Exhibition](https://artcolony.github.io/vectrex/) · [Authoring guide](docs/authoring-guide.md) · [API](docs/api.md)
 
 A PostScript medium for making pictures with a moving spot of light. Trace a path,
 blank the return, change speed, pause on a star. Replay the same drawing over a
-short exposure for animated trails. Four instruments share one geometry API.
+short exposure for animated trails. Choose ideal paths, the artistic renderer or a timed
+simulation with six instrument profiles. Existing scenes keep their defaults.
+
+**[New in 0.3.0](CHANGELOG.md)** · [Twelve new films](docs/physics-gallery.md) · [Beam physics](docs/physics.md) · [Validation](docs/review.md)
+
+Start with [The Beam Has a Budget](https://artcolony.github.io/vectrex/#budget).
+The central ship never moves. Adding beacons delays its next refresh, and
+lengthening the phosphor memory suppresses the resulting flicker.
 
 [![First Light, a satellite crossing the limb of a planet](https://artcolony.github.io/vectrex/first-light.png)](gallery/static/first-light.ps)
 
@@ -24,15 +31,17 @@ python3.12 -m venv .tools/env
 . .tools/env/bin/activate
 python -m pip install -r requirements.txt
 python tests/check.py
-python scripts/render.py depths garden
+python tests/physics.py
+python scripts/render.py budget synth
 python scripts/render.py
 python tests/flicker.py
+python tests/exhibition.py
 python scripts/site.py
 python -m http.server 8080 --directory build/site
 ```
 
 Visit [localhost:8080](http://localhost:8080/). Individual downloads need the
-checkout's lib directory. PSCat 0.8.0 reads paths from the working directory.
+checkout's lib directory and, for the new films, gallery/physics/studio.ps. PSCat 0.8.0 reads paths from the working directory.
 psanim 0.3.0 uses the input file's directory, so feed programs on stdin as above.
 Keep generated media under build. Only the source, recipes and checks belong in Git.
 
@@ -48,6 +57,10 @@ Keep generated media under build. Only the source, recipes and checks belong in 
 } vx.render
 showpage
 ```
+
+For a timed still use [examples/physical.ps](examples/physical.ps).
+The [elastic refresh recipe](docs/authoring-guide.md#elastic-refresh)
+shows how to let heavier workloads extend the sweep.
 
 ## Studio notes
 

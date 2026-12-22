@@ -1,16 +1,19 @@
 # Where the light is made
 
-The public entry point loads five companion files. [vectrex.ps](../lib/vectrex.ps)
+The public entry point loads seven companion files. [vectrex.ps](../lib/vectrex.ps)
 owns configuration, path capture and scan scheduling.
 [glass.ps](../lib/glass.ps) maps the aperture, reflection and grid.
 [exposure.ps](../lib/exposure.ps) integrates the strokes and follows the spot.
 [scatter.ps](../lib/scatter.ps) gathers light in a low-resolution RGB field.
 [relay.ps](../lib/relay.ps) supplies shared glyph paths and two Type 3 interfaces.
 [motion.ps](../lib/motion.ps) provides the point sampler and time mappings.
+[physics.ps](../lib/physics.ps) adds ideal rendering, six historical interpretations,
+the optional schedule, event traversal, local probe and camera response.
+[instruments.ps](../lib/instruments.ps) adds equal-time input and glyph controls.
 Everything that draws an exhibit runs inside PSCat.
 
 A render owns a local VM save, an entry transform and a rectangular clip. A
-fresh scene dictionary protects the caller's names. The scene queues paths
+fresh scene dictionary protects the caller's names. In artistic mode the scene queues paths
 for one sample. The adapter enumerates flattened geometry at the original CTM,
 records travel, rebuilds the path with one vertex of look-ahead for turns, then
 stores a user path. Each queue entry holds relative power adjusted for speed,

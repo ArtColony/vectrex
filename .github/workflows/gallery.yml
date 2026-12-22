@@ -8,7 +8,10 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  render:
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -23,9 +26,49 @@ jobs:
           sudo apt-get install -y ffmpeg
           python -m pip install -r requirements.txt
           scripts/bootstrap.sh
-      - run: python tests/check.py
-      - run: python scripts/render.py
+      - if: matrix.shard == 0
+        run: |
+          python tests/check.py
+          python tests/physics.py
+      - name: Render a share of the manifest
+        run: |
+          python - <<'PYTHON'
+          import json, subprocess, sys
+          items = json.load(open("gallery/manifest.json"))
+          ids = [item["id"] for item in items[${{ matrix.shard }}::${{ strategy.job-total }}]]
+          subprocess.run([sys.executable, "scripts/render.py", *ids], check=True)
+          PYTHON
+      - uses: actions/upload-artifact@v7
+        with:
+          name: renders-${{ matrix.shard }}
+          retention-days: 1
+          compression-level: 0
+          path: |
+            build/*.png
+            build/*.mp4
+            build/synth.wav
+  build:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: renders-*
+          merge-multiple: true
+          path: build
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements.txt
       - run: python tests/flicker.py
+      - run: python tests/exhibition.py
       - run: python scripts/site.py
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

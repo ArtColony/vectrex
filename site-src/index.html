@@ -4,30 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vectrex — ArtColony</title>
-  <meta name="description" content="A collection of vector display studies made in PostScript. Five stills and three short films for simulated CRT, oscilloscope and laser.">
-  <link rel="stylesheet" href="gallery.css">
+  <meta name="description" content="A collection of vector display studies made in PostScript. Fifteen films and five stills explore the physics of vector CRTs, oscilloscopes and laser projection.">
+  <link rel="stylesheet" href="gallery.css?v=3">
 </head>
 <body>
 <header>
   <a class="brand" href="./"><svg width="39" height="32" viewBox="-20 -16 40 32" fill="none" stroke="currentColor" aria-hidden="true"><circle r="12"/><ellipse rx="20" ry="5" transform="rotate(-32)"/><circle cx="-14" cy="5" r="2" fill="currentColor"/></svg> ArtColony</a>
-  <nav><a href="#stills">Stills</a><a href="#motion">Films</a><a href="#studies">Studies</a><a href="https://github.com/ArtColony/vectrex">Source ↗</a></nav>
+  <nav><a href="#index">Index</a><a href="#physics">Physics</a><a href="#agora">Agora</a><a href="https://github.com/ArtColony/vectrex">Source ↗</a></nav>
 </header>
 <main>
   <section class="hero">
-    <div><small>Exhibition 01 &nbsp; / &nbsp; Vector displays</small>
+    <div><small>Exhibition 02 &nbsp; / &nbsp; The moving beam</small>
       <h1>Vectrex</h1>
       <p>A travelling point of light draws a world, one line at a time.</p>
-      <p class="intro">Five stills and three short films made with a PostScript library for vector CRTs, X–Y oscilloscopes and laser projection.</p>
-      <a class="action" href="#motion">Watch the beam in motion ↓</a>
+      <p class="intro">What happens when one point has to light a whole screen? Explore twelve new films about the physics and art of vector displays.</p>
+      <a class="action" href="#profiles">Watch the museum tour ↓</a>
     </div>
-    <figure><a href="#depths"><img alt="Blue and violet ribs spiral into an amber aperture" width="1200" height="800" src="depths.png?v=2"></a><figcaption>03 &nbsp; / &nbsp; Chromatic Depths</figcaption></figure>
+    <figure><a href="#geometry"><img alt="Cyan and violet loops surround a turning red and gold wireframe lantern" width="960" height="640" src="geometry-poster.png?v=3"></a><figcaption>02 &nbsp; / &nbsp; The Geometry of Light</figcaption></figure>
+  </section>
+  <section id="index">
+    <small>Exhibition index</small>
+    <nav aria-label="Exhibition index">$directory</nav>
+    <p>These films include flicker. Choose a poster for a still view. Each film starts on request.</p>
   </section>
   $exhibits
 </main>
 <footer>
   <div><small>Workshop</small><p>Original artwork by ArtColony.<br>Rendered with PSCat 0.8.0 and psanim 0.3.0.</p></div>
   <div><a href="https://github.com/ArtColony/vectrex/blob/main/docs/authoring-guide.md">Make a trace ↗</a>
-  <a href="https://github.com/ArtColony/vectrex/blob/main/docs/display-model.md">Display model &amp; references ↗</a>
+  <a href="https://github.com/ArtColony/vectrex/blob/main/docs/physics.md">Display model &amp; references ↗</a>
   <a href="https://github.com/ArtColony/vectrex/blob/main/docs/api.md">Library API ↗</a></div>
 </footer>
 </body>

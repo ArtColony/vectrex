@@ -41,3 +41,13 @@ footer a{margin:0 0 1em}
   .action{margin-top:1.25em}
   .hero{padding-bottom:2em}
 }
+
+#index{padding:2rem 0;border-top:1px solid var(--rule)}
+#index nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.25rem 2rem;margin:1.6rem 0}
+#index p{font-size:.9rem;margin-bottom:0}
+#index a{text-decoration-color:var(--rule)}
+#index a:hover,#index a:focus-visible{text-decoration-color:var(--accent)}
+@media(max-width:560px){
+  #index nav{grid-template-columns:1fr 1fr;gap:1.1rem 1rem}
+  .links{gap:1rem}
+}

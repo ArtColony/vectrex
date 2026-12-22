@@ -24,5 +24,6 @@ def check(item):
 
 
 assert b"gallery.css" in fetch("") and b"@media" in fetch("gallery.css")
+assert fetch("studio.ps") == Path("gallery/physics/studio.ps").read_bytes()
 with concurrent.futures.ThreadPoolExecutor(4) as pool:
     list(pool.map(check, items))

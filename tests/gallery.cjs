@@ -2,6 +2,7 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 
+const items = require('../gallery/manifest.json');
 async function verify() {
   const browser = await chromium.launch({channel: 'chrome'});
   try {
@@ -9,9 +10,13 @@ async function verify() {
       const page = await browser.newPage({viewport: {width, height: 900}});
       const response = await page.goto('https://artcolony.github.io/vectrex/');
       assert.equal(response.status(), 200);
-      assert.equal(await page.locator('article').count(), 8);
+      assert.equal(await page.locator('article').count(), items.length);
+      assert.equal(await page.locator('video').count(), items.filter(i => i.video).length);
+      for (const item of items) {
+        assert.equal(await page.locator('#' + item.id + ' h3').textContent(), item.title);
+      }
       assert.equal(await page.locator('video[autoplay]').count(), 0);
-      assert.equal(await page.locator('article [download][href$=".ps"]').count(), 8);
+      assert.equal(await page.locator('article [download][href$=".ps"]').count(), items.length);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.screenshot({path: 'gallery-' + width + '.png'});
       for (const img of await page.locator('img').all()) {

@@ -2,6 +2,12 @@
 
 [Watch the films](https://artcolony.github.io/vectrex/#museum) · [Exhibition](https://artcolony.github.io/vectrex/) · [Authoring guide](docs/authoring-guide.md) · [API](docs/api.md)
 
+**[Play Sleigh Command](https://artcolony.github.io/vectrex/sleigh/)** · [Trailer](https://artcolony.github.io/vectrex/sleigh/sleigh-command.mp4) · [Poster](https://artcolony.github.io/vectrex/sleigh/sleigh-command.png)
+
+The Christmas special opens on NORAD's radar and turns into a three-wave
+defence game. Click, tap or hold to fire. Arrows or WASD aim, Space fires,
+E releases a pulse and P pauses. [Build and share the game](docs/sleigh.md).
+
 A PostScript medium for making pictures with a moving spot of light. Trace a path,
 blank the return, change speed, pause on a star. Replay the same drawing over a
 short exposure for animated trails. Choose ideal paths, the artistic renderer or a timed
@@ -20,7 +26,7 @@ lengthening the phosphor memory suppresses the resulting flicker.
 Run from the project root. The bootstrap checks release archives for Apple
 silicon macOS and x86-64 Linux. Other systems can put the exact CLI releases in
 `.tools/bin`. Install FFmpeg with ffprobe, libx264 and AAC on PATH for films.
-The scripts use Python 3.12.
+The scripts use Python 3.12. The Pages build also uses Node.js 22 or 24 for the game.
 
 ```sh
 scripts/bootstrap.sh

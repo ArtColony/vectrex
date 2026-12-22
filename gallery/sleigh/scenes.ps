@@ -1,0 +1,197 @@
+VX begin
+% The range rings stay centred on the pole as the track closes on Canada.
+/coast {
+  gsave
+  .35 setalpha
+  -168 57 M -129 46 L -107 72 L -74 68 L -45 53 L -20 36 L -7 7 L
+    -29 -9 L -54 -18 L -46 -39 L -69 -53 L -47 -68 L -37 -62 L
+    -9 -87 L -3 -79 L 22 -86 L 32 -110 L 59 -109 L 68 -96 L
+    92 -105 L 116 -126 L 100 -153 L 75 -161 L 83 -149 L 57 -142 L
+    39 -148 L 2 -139 L -7 -154 L -34 -165 L -53 -159 L -68 -167 L
+    -94 -153 L -106 -137 L -127 -125 L -121 -110 L -147 -94 L
+    -154 -66 L -137 -62 L -150 -50 L -172 -43 L -160 -33 L
+    -171 -27 L -161 -3 L -179 12 L -159 26 L -164 37 L Z
+  -24 -40 M -7 -36 L -1 -21 L 11 -16 L 19 -29 L 37 -20 L 48 -38 L
+    34 -56 L 18 -53 L -6 -59 L Z
+  20 -6 M 33 19 L 49 6 L 54 -13 L 40 -16 L Z
+  68 -32 M 60 1 L 82 44 L 110 80 L 139 81 L 159 46 L 135 31 L
+    127 7 L 106 11 L 92 -19 L 94 -39 L 75 -58 L Z
+  -136 101 M -117 123 L -91 113 L -60 155 L -43 143 L -14 153 L
+    -5 172 L 34 178 L 72 146 L 60 134 L 73 107 L 53 97 L
+    39 122 L 11 119 L -31 87 L -61 103 L -80 85 L -113 94 L Z
+  1.2 thin grestore
+} bind def
+/lock {
+  4 { 90 rotate 9 17 M 17 17 L 17 9 L } repeat beam
+} bind def
+/radar {
+  /alarm t 5.7 ge def /launch t 8.5 ge def
+  /sweep 140 t 96 mul sub def
+  /trackX t 15 mul 107 sub def /trackY 97 t 14 mul sub def
+  gsave
+  .02 .17 .16 rgb
+  0 32 960 { /i exch def i 0 i 540 line } for
+  0 32 540 { /i exch def 0 i 960 i line } for .5 thin
+  mint
+  41 486 13 (NORAD   /   ARCTIC RADAR) vx.text
+  750 486 13 (24 DEC   23:59) vx.text
+  /wt 1 def
+  39 470 921 470 line 39 52 921 52 line .85 thin
+  41 25 11 (EARLY WARNING   /   SECTOR 07) vx.text
+  gsave 265 260 translate .91 dup scale
+    0 217 11 (N) center 219 -5 11 (E) center -219 -5 11 (W) center 0 -226 11 (S) center
+    alarm { ruby } if coast scope
+    t .85 gt {
+      gsave trackX trackY translate
+      1 1 8 { /n exch def 1 n 9 div sub setalpha -10 n mul 9 n mul 2 circle fill } for
+      1 setalpha 0 0 14 t 540 mul sin 3 mul add flare
+      t 1.5 gt { lock 18 18 M 36 36 L 105 36 L pen
+        36 42 13 t 2.7 lt { (TRACK 01) } { (SANTA 01) } ifelse vx.text } if
+      grestore
+    } if
+    launch {
+      ruby
+      [-130 -58 0 89 148] {
+        /bx exch def /by 166 166 mul bx dup mul sub sqrt neg def
+        bx by 6 circle pen
+        bx by M bx trackX bx sub t 8.5 sub .36 mul mul add
+          by trackY by sub t 8.5 sub .36 mul mul add L beam
+      } forall
+    } if
+  grestore
+  /wt 1.25 def
+  t 2.7 lt {
+    697 371 14 (NORAD  /  NIGHT WATCH) center
+    snow 697 295 26 t .85 lt { (SCANNING) } { (CONTACT) } ifelse center
+    mint 697 233 16 t .85 lt { (NORTH POLE) } { (HEADING SOUTH) } ifelse center
+    557 176 M 0 1 89 {
+      /n exch def 557 n 3.2 mul add 176 n t 31 mul add 29 mul sin 5 mul
+        n 35 sub abs 6 lt t .85 gt and { 50 add } if add L
+    } for pen
+  } {
+    t 5.7 lt {
+      697 398 14 (TRACK 01  /  IDENTIFIED) center
+      gsave 623 238 translate 1.05 dup scale team grestore
+      snow 697 175 26 (SANTA CLAUS) center
+      mint 697 123 16 (CARGO   /   GIFTS) center
+    } {
+      ruby 697 399 16 (ROGUE AI OVERRIDE) center
+      537 380 855 380 line pen
+      launch {
+        697 304 29 (ICBMS LAUNCHED) center
+        snow 697 245 18 (TARGET   /   SANTA) center
+        mint 697 143 19 (TAKE CONTROL) center 697 104 15 (FIRE AT THE MISSILES) center
+      } {
+        snow 697 318 20 (SANTA CLAUS) center
+        ruby 697 230 29 (IMMINENT) center 697 182 29 (NUCLEAR THREAT) center
+        697 108 16 (NORAD LAUNCH ARMED) center
+      } ifelse
+    } ifelse
+  } ifelse
+  % Horizontal blanking closes to the centre, then opens onto the valley.
+  t 11.6 gt {
+    dark /h t 11.6 sub 680 mul def 0 0 960 h rectfill 0 540 h sub 960 h rectfill
+    mint 0 h 960 h line 0 540 h sub 960 540 h sub line beam
+  } if
+  grestore
+} def
+/missiles {
+  /countM /incoming signal cvi def
+  countM 0 gt {
+    /row /incoming countM 7 mul signalbank def
+    0 7 row length 1 sub {
+      row exch 7 getinterval aload pop
+      /my exch def /mx exch def /sy exch def /sx exch def
+      /angle exch def /ry exch def /rx exch def
+      gsave ruby .4 setalpha sx sy M mx my L rx ry L 2 thin
+      1 setalpha rx ry translate angle rotate 1.25 dup scale rocket grestore
+    } for
+  } if
+} def
+/bursts {
+  /countB /blast signal cvi def
+  countB 0 gt {
+    /row /blast countB 5 mul signalbank def
+    0 5 row length 1 sub {
+      row exch 5 getinterval aload pop
+      /points exch def /age exch def /r exch def
+      gsave translate
+      points 0 gt { gold } { ice } ifelse
+      0 0 r circle 1 age sub 1.9 mul .25 add trace
+      gsave 1 age sub setalpha
+      0 0 r .79 mul circle 1.1 thin
+      12 { 30 rotate 0 r .88 mul M 0 r 1.08 mul L } repeat 1.4 thin
+      grestore
+      points 0 gt {
+        gsave age 75 mul rotate
+          8 { 45 rotate 0 r .47 mul M 0 r .65 mul L } repeat pen
+        grestore
+        snow 0 age 28 mul 5 sub 14 points cvi 8 string cvs center
+      } { 0 0 r 1 age sub mul flare } ifelse
+      grestore
+    } for
+  } if
+} def
+/hud {
+  gsave /wt 1.18 def
+  dark .84 setalpha 0 474 960 66 rectfill 1 setalpha
+  mint 33 473 927 473 line .8 thin
+  40 497 14 (SCORE) vx.text snow 120 495 19 /score signal cvi 8 string cvs vx.text
+  mint 420 497 14 (WAVE) vx.text snow 491 495 19 /wave signal cvi 2 string cvs vx.text
+  515 495 19 (/3) vx.text
+  mint 705 497 14 (SHIELDS) vx.text
+  1 1 3 {
+    /j exch def j /life signal le { mint } { .15 .23 .36 rgb } ifelse
+    gsave 792 j 34 mul add 503 translate
+    -11 8 M 0 12 L 11 8 L 9 -5 L 0 -13 L -9 -5 L Z 1.55 trace grestore
+  } for
+  /z /charge signal def
+  mint 40 20 13 (PULSE) vx.text dark 117 12 169 30 rectfill
+  0 1 13 {
+    /i exch def i z 14 mul lt { mint } { .14 .21 .29 rgb } ifelse
+    123 i 11.5 mul add 20 8 14 rectfill
+  } for
+  z 1 ge { mint 300 20 13 (READY) vx.text } if
+  /streak signal 1 gt {
+    gold 803 20 14 (COMBO X) vx.text 901 19 16 /streak signal cvi 2 string cvs vx.text
+  } if
+  /intro signal 1.6 lt {
+    /wt 1.8 def snow 480 263 25 [(DEFEND THE SLEIGH) (CROSSFIRE) (FINAL WAVE)] /wave signal cvi 1 sub get center
+    mint 480 220 16 /wave signal 1 eq { (HOLD TO FIRE) } { (CHAIN YOUR BLASTS) } ifelse center
+  } if
+  grestore
+} def
+/field {
+  /shift t .025 mul 1 modreal def night stars valley
+  gsave /x signal /y signal translate
+    /hurt signal 0 gt {
+      ruby 0 0 94 /hurt signal 40 mul sub circle 2 trace
+      0 -88 16 (SHIELD HIT) center
+    } if
+    gsave t 75 mul cos 5 mul rotate .55 dup scale
+      ice -61 3 M -140 -14 L -64 17 M -104 11 L pen team grestore
+    /pulse signal .65 lt {
+      mint 0 0 /pulse signal 1250 mul circle 2.5 trace
+    } if
+  grestore
+  missiles bursts hud
+  /intro signal 1.6 ge {
+  gsave /ax signal /ay signal translate
+    /reload signal 0 gt { gold } { mint } ifelse
+    0 0 17 circle beam
+    4 { 90 rotate 0 10 0 24 line } repeat beam 0 0 2 circle fill
+  grestore
+  } if
+  t .28 lt {
+    dark /h 270 t 970 mul sub def 0 0 960 h rectfill 0 540 h sub 960 h rectfill
+  } if
+} def
+end
+/scene {
+  VX begin 128 dict begin
+    /tube matrix currentmatrix def /wt 1.3 def
+    1 setlinejoin 1 setlinecap
+    /t /elapsed signal def
+    /phase signal cvi [ /cover /radar /field ] exch get load exec
+  end end
+} def

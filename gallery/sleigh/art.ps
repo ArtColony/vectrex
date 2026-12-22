@@ -1,0 +1,269 @@
+% All coordinates in the tube are y-up.
+VX begin
+/M /moveto load def /L /lineto load def /C /curveto load def
+/Z /closepath load def /rgb /setrgbcolor load def
+/ice { .12 .78 1 rgb } bind def
+/mint { .09 1 .72 rgb } bind def
+/gold { 1 .66 .13 rgb } bind def
+/ruby { 1 .09 .19 rgb } bind def
+/snow { .85 .97 1 rgb } bind def
+/blue { .16 .42 1 rgb } bind def
+/dark { .012 .031 .082 rgb } bind def
+/circle { newpath 0 360 arc } bind def
+/line { 4 2 roll M L } bind def
+% Stroke weights are in display units even on the small sleigh and glyphs.
+/trace {
+  gsave tube setmatrix /v.wt exch def /v.e 1 def
+  13 .026 v.pass 7 .069 v.pass 3.5 .24 v.pass 1.8 .68 v.pass 1 2.35 v.pass
+  currentrgbcolor 3 { 1 exch sub .48 mul 1 exch sub 3 1 roll } repeat
+  rgb .48 1.25 v.pass grestore newpath
+} bind def
+/beam { 1.35 trace } bind def
+/pen { 1 trace } bind def
+/thin { gsave tube setmatrix setlinewidth stroke grestore newpath } bind def
+/ink { gsave dark fill grestore } bind def
+/vx.path { wt trace } bind def
+/center {
+  4 dict begin /s exch def /h exch def exch s length 8 mul 2 sub h mul 18 div sub
+  exch h s vx.text end
+} bind def
+/flare { % x y radius
+  gsave translateScale
+  0 0 1 circle .085 setalpha fill 0 0 .6 circle .2 setalpha fill
+  0 0 .31 circle .88 setalpha fill 1 setgray 0 0 .14 circle fill grestore
+} def
+/translateScale { 3 1 roll translate dup scale } bind def
+/twinkle {
+  gsave translateScale
+  0 1 M .11 .15 L .79 0 L .11 -.15 L 0 -1 L -.11 -.15 L -.79 0 L -.11 .15 L Z
+  fill 0 0 1 flare grestore
+} bind def
+
+% A winter valley in two moving planes. Fold the snow along each peak.
+/peaks [0 95 44 131 78 109 139 139 185 119 214 128 289 94 341 122 409 82
+    458 107 491 93 560 148 592 122 642 169 710 109 752 138 791 116 855 177
+    913 121 938 134 960 95] def
+/fir {
+  gsave translateScale 0 1 M -.17 .58 L -.09 .61 L -.26 .33 L -.13 .39 L
+  -.34 .06 L 0 .14 L .34 .06 L .13 .39 L .26 .33 L .09 .61 L .17 .58 L Z
+  0 .14 M 0 0 L ink .85 thin grestore
+} bind def
+/valley {
+  gsave .04 .15 .32 rgb
+  0 0 M 0 72 L 0 1 peaks length 2 idiv 1 sub {
+    2 mul dup peaks exch get exch 1 add peaks exch get L
+  } for 960 0 L Z gsave .01 .044 .115 rgb fill grestore
+  ice 1.15 trace
+  2 4 peaks length 4 sub {
+    /j exch def /px peaks j get def /py peaks j 1 add get def
+    /lx peaks j 2 sub get def /rx peaks j 2 add get def
+    .14 .45 .84 rgb
+    px py M px 4 sub py 17 sub L px 8 add py 16 sub L px 3 add py 28 sub L
+    px 27 add 56 L px py M px 32 sub 62 L lx 62 L Z
+    px py M px rx add .5 mul 64 L rx 62 L Z .95 thin
+    .3 .83 1 rgb px py M px 10 sub py 22 sub L px 4 sub py 17 sub L
+    px 13 sub py 33 sub L px 8 sub py 29 sub L px 22 sub py 50 sub L
+    px py M px 18 add py 28 sub L px 19 add py 22 sub L px 29 add py 37 sub L 1 thin
+  } for
+  .017 .049 .092 rgb 0 0 M 0 82 L 155 63 L 330 78 L 610 57 L 862 77 L 960 65 L 960 0 L Z fill
+  0 1 51 {
+    /j exch def /x j 19 mul shift 960 mul sub 960 add 960 modreal def
+    j 3 mod 0 eq { .18 .57 .77 rgb } { .1 .32 .6 rgb } ifelse
+    x 54 j 19 mul 16 mod add j 31 mul 37 mod 11 add fir
+  } for
+  dark 0 0 960 57 rectfill
+  .055 .26 .52 rgb -17 1 17 {
+    /x exch 46 mul def 480 x add 57 M 480 x 2.1 mul add -2 L
+  } for 0 1 5 { dup mul 2 mul 56 exch sub 0 exch M 960 0 rlineto } for .85 thin
+  ice 0 57 960 57 line pen grestore
+} bind def
+/modreal { 2 copy div floor mul sub } bind def
+/night {
+  gsave
+  0 1 63 { /d exch 63 div def
+    .009 d .018 mul add .018 d dup mul .096 mul add .055 d .15 mul add rgb
+    0 531 d 460 mul sub 960 10 rectfill
+  } for grestore
+} bind def
+/stars {
+  gsave
+  0 1 112 {
+    /j exch def /x j 173 mul j j mul 13 mul add 971 mod shift 480 mul sub 960 modreal def
+    /y j 269 mul 463 mod 96 add def
+    j 3 mod 0 eq { ice } { snow } ifelse
+    .52 j 83 mul t 120 mul add sin .34 mul add setalpha
+    x y j 4 mod .24 mul .4 add circle fill
+  } for
+  1 setalpha
+  [ [37 384 6] [482 455 5] [225 484 4] [541 164 6] [891 476 7] [714 455 4]
+    [921 240 5] [140 218 4] [433 215 5] [633 237 4] [419 472 5] [26 182 4] ] {
+    aload pop t 180 mul 3 index add sin 1.5 mul add 3 1 roll
+    exch shift 960 mul sub 960 modreal exch 3 -1 roll twinkle
+  } forall grestore
+} bind def
+
+% Reindeer in flight. Each pair of legs has a different stride phase.
+/deer {
+  gsave gold
+  /stride t 480 mul sin 17 mul def
+  2 {
+    gsave -26 2 translate stride rotate
+    -7 0 M -18 -10 L -32 -10 L -48 -22 L -45 -25 L -30 -15 L -15 -17 L 0 -8 L 4 0 L
+    ink beam -43 -18 -39 -22 line pen grestore
+    gsave 18 2 translate stride neg rotate
+    0 0 M 9 -10 L 26 -5 L 39 -18 L 35 -21 L 24 -11 L 8 -17 L -7 -8 L ink beam
+    32 -11 27 -15 line pen grestore
+    /stride stride neg 25 sub def .88 .48 .12 rgb
+  } repeat
+  gold -34 11 M -46 24 L -36 22 L -29 17 L -18 18 L 3 15 L 13 17 L 28 38 L
+    21 42 L 18 48 L 29 45 L 36 46 L 43 44 L 48 39 L 60 37 L
+    60 32 L 55 30 L 44 30 L 39 23 L 33 7 L 22 -4 L 12 -6 L 0 -3 L -16 -4 L
+    -25 -8 L -34 -2 L -37 6 L Z ink 1.62 trace
+  -28 14 M -23 12 L -17 13 L -10 10 L 0 10 L
+  29 9 M 25 4 L 19 2 L 39 32 M 35 28 L pen
+  33 45 M 23 57 L 9 61 L 4 69 L 12 65 M 11 74 L
+  24 57 M 20 68 L 21 78 L 21 67 M 29 74 L
+  38 47 M 37 59 L 43 70 L 37 57 M 30 63 L 28 68 L 1.55 trace
+  snow 42 39 1.7 circle fill
+  ruby 19 25 35 15 line 3 trace
+  gold 24 17 3 circle beam ruby 61 36 16 flare
+  grestore
+} def
+/gift {
+  gsave translate rotate
+  0 0 25 26 rectpath ink beam
+  -2 19 29 7 rectpath pen gold 10 0 M 10 26 L 15 0 M 15 26 L
+  12 26 M -4 37 9 44 12 26 C 17 45 29 35 12 26 C pen grestore
+} bind def
+/rectpath { 4 2 roll M exch dup 0 rlineto exch 0 exch rlineto neg 0 rlineto Z } bind def
+/claus {
+  gsave
+  mint 14 -45 22 gift ice -9 -27 24 gift
+  ruby -19 20 M -15 46 -5 64 15 52 C 25 47 21 40 33 38 C
+    38 42 47 45 50 41 C 55 36 43 25 26 25 C 18 27 L 20 9 L -18 8 L Z ink 1.8 trace
+  snow 40 32 M 35 43 L 40 46 L 46 35 L Z ink beam
+  ruby 43 46 M 49 55 59 48 55 43 C 51 39 L ink beam
+  gold 12 29 M 2 22 L -4 25 L -9 21 L pen
+  snow -9 56 M -15 67 -11 75 -4 80 C 9 82 17 78 19 71 C
+    28 69 27 64 21 64 C 28 57 21 51 16 48 C 9 40 L 3 44 L
+    -5 42 L -10 48 L -17 48 L -14 54 L Z ink 1.7 trace
+  -6 64 M 1 53 6 66 14 62 C 18 60 21 61 22 62 C
+  2 57 M 7 53 13 54 15 57 C pen
+  snow 12 71 1.55 circle fill
+  ruby -15 79 M -12 90 6 96 17 82 C -17 85 L -33 71 L -29 85 L -18 94 L -4 96 L
+    9 92 L 17 81 L Z ink 1.9 trace
+  snow -15 74 M -14 81 L 3 84 L 18 81 L 19 75 L 3 77 L Z ink beam
+  -33 70 5 circle ink beam
+  % Curled gold runners and red carved tub.
+  gold -50 -3 M -65 -3 -66 5 -59 6 C -57 6 -54 4 -55 2 C
+  -50 -3 M 45 -3 L 69 -3 73 14 64 14 C 60 15 57 10 61 8 C
+  -34 -3 M -26 11 L 31 -3 M 26 10 L 2 trace
+  ruby -48 9 M -48 30 -54 36 -61 43 C -26 39 -30 24 -8 24 C
+  11 24 L 33 24 35 38 51 30 C 43 23 46 11 32 8 C Z ink 2.1 trace
+  gold -59 43 M -26 39 -30 24 -8 24 C 11 24 L 33 24 35 38 51 30 C beam
+  -42 14 M 29 14 L 37 19 L pen
+  snow -35 25 6 twinkle grestore
+} bind def
+/team { % origin at the seat of the sleigh
+  gsave
+  gold 39 41 M 101 16 122 70 162 80 C 39 40 M 92 1 141 62 163 79 C pen
+  gsave 140 62 t 480 mul cos 3 mul add translate deer grestore
+  claus grestore
+} bind def
+
+% Thrust axis is +x. The hot jet changes length on each frame.
+/rocket {
+  gsave
+  ruby -12 0 M -21 5 L t 1537 mul sin 5 mul -38 add 0 L -21 -5 L Z ink beam
+  gold -16 0 9 flare
+  ruby -14 4 M -18 11 L -8 10 L -1 5 L 9 5 L 21 0 L 9 -5 L -1 -5 L
+    -8 -10 L -18 -11 L -14 -4 L Z ink 2 trace
+  snow -10 3 M 7 3 L 7 -3 L -10 -3 L Z pen
+  gold 10 4 M 20 0 L 10 -4 L Z fill grestore
+} bind def
+% Display capitals, 42 by 60, cut on an eight-unit bevel.
+/caps <<
+(S) { 0 0 M 34 0 L 42 8 L 42 28 L 34 36 L 13 36 L 13 48 L 42 48 L
+  42 60 L 8 60 L 0 52 L 0 32 L 8 24 L 29 24 L 29 12 L 0 12 L Z }
+(L) { 0 60 M 13 60 L 13 12 L 42 12 L 42 0 L 0 0 L Z }
+(E) { 42 60 M 0 60 L 0 0 L 42 0 L 42 12 L 13 12 L 13 24 L 37 24 L
+  37 36 L 13 36 L 13 48 L 42 48 L Z }
+(I) { 0 60 M 42 60 L 42 48 L 28 48 L 28 12 L 42 12 L 42 0 L 0 0 L
+  0 12 L 14 12 L 14 48 L 0 48 L Z }
+(G) { 42 60 M 8 60 L 0 52 L 0 8 L 8 0 L 42 0 L 42 35 L 21 35 L
+  21 24 L 29 24 L 29 12 L 13 12 L 13 48 L 42 48 L Z }
+(H) { 0 60 M 13 60 L 13 36 L 29 36 L 29 60 L 42 60 L 42 0 L 29 0 L
+  29 24 L 13 24 L 13 0 L 0 0 L Z }
+(C) { 42 60 M 8 60 L 0 52 L 0 8 L 8 0 L 42 0 L 42 12 L 13 12 L
+  13 48 L 42 48 L Z }
+(O) { 8 60 M 0 52 L 0 8 L 8 0 L 34 0 L 42 8 L 42 52 L 34 60 L Z
+  13 12 16 36 rectpath }
+(M) { 0 0 M 0 60 L 13 60 L 21 39 L 29 60 L 42 60 L 42 0 L 30 0 L
+  30 35 L 21 13 L 12 35 L 12 0 L Z }
+(A) { 0 0 M 0 52 L 8 60 L 34 60 L 42 52 L 42 0 L 29 0 L 29 21 L
+  13 21 L 13 0 L Z 13 33 16 15 rectpath }
+(N) { 0 0 M 0 60 L 13 60 L 30 27 L 30 60 L 42 60 L 42 0 L 30 0 L
+  12 34 L 12 0 L Z }
+(D) { 0 0 M 0 60 L 31 60 L 42 49 L 42 11 L 31 0 L Z
+  13 12 M 29 12 L 29 48 L 13 48 L Z }
+>> def
+/word {
+  /titleText exch def
+  gsave [1 0 .18 1 0 0] concat
+  /letters {
+    0 1 titleText length 1 sub {
+      /jj exch def jj 50 mul 0 translate caps titleText jj 1 getinterval get exec
+      jj -50 mul 0 translate
+    } for
+  } def
+  gsave 0 -6 translate letters .54 setalpha 1 thin grestore
+  gsave 0 -3 translate letters .78 setalpha 1 thin grestore
+  letters gsave .21 setalpha eofill grestore
+  gsave eoclip newpath
+    0 3 59 { /u exch def .25 u .009 mul add setalpha -2 u 353 1.65 rectfill } for
+  grestore 2 trace grestore
+} def
+
+% Polar reticle and a fading sector drawn from the same range origin.
+/scope {
+  gsave
+  .28 setalpha
+  48 48 192 { 0 0 3 -1 roll circle 1 thin } for
+  0 30 330 { gsave rotate 0 0 M 192 0 L .8 thin grestore } for
+  .75 setalpha 0 0 196 circle 1 thin
+  0 1 119 { /i exch def i 3 mul rotate
+    0 199 M 0 i 5 mod 0 eq { 210 } { 203 } ifelse L i -3 mul rotate
+  } for 1 thin
+  4 { 90 rotate newpath 0 0 213 37 53 arc 1.8 thin } repeat
+
+  sweep rotate
+  0 1 31 {
+    /i exch def .34 i 32 div sub 0 max .04 add setalpha
+    newpath 0 0 M 0 0 191 i 2 mul i 2 mul 2.2 add arc Z fill
+  } for
+  1 setalpha 0 0 192 0 line 1.7 trace
+  grestore
+} def
+/cover {
+  /shift 0 def night stars
+  gsave 715 297 translate mint /sweep 63 t 47 mul sub def scope grestore
+  valley
+  gsave
+  594 209 translate 7 rotate 1.53 dup scale
+  ice -51 18 M -112 -12 L -53 25 M -106 13 L -51 10 M -90 -12 L pen
+  team grestore
+  gsave 782 190 translate 118 rotate 1.4 dup scale
+    ruby -36 0 -131 0 line beam rocket grestore
+  gsave 886 234 translate 121 rotate 1.05 dup scale
+    ruby -36 0 -105 0 line pen rocket grestore
+  gsave ice 70 333 translate 1.39 1.22 scale (SLEIGH) word grestore
+  gsave ruby 55 246 translate 1.19 1.15 scale (COMMAND) word grestore
+  mint 74 440 122 440 line 405 440 453 440 line pen
+  135 440 6 twinkle 392 440 6 twinkle
+  /wt 1.1 def 264 434 10 (C H R I S T M A S   E V E) center
+  /poster signal 0 gt {
+    snow /wt 1.5 def 248 192 17 (SAVE SANTA FROM NORAD) center
+    mint /wt 1.02 def 248 164 11 (PLAY THE VECTOR ARCADE GAME) center
+  } if
+} def
+end

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sleigh Command · ArtColony Vector Arcade</title>
+  <meta name="description" content="NORAD’s rogue AI has mistaken Santa for a nuclear threat. Intercept the missiles and save Christmas in this playable vector arcade short.">
+  <meta name="theme-color" content="#050912">
+  <link rel="canonical" href="https://artcolony.github.io/vectrex/sleigh/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sleigh Command — Can you save Santa?">
+  <meta property="og:description" content="NORAD’s rogue AI has flagged Santa as a nuclear threat. Watch the radar, take control and blast the missiles. Play free in your browser.">
+  <meta property="og:url" content="https://artcolony.github.io/vectrex/sleigh/">
+  <meta property="og:image" content="https://artcolony.github.io/vectrex/sleigh/sleigh-command.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="810">
+  <meta property="og:image:alt" content="A neon sleigh and reindeer racing past two missiles over the mountains. Sleigh Command. Save Santa from NORAD.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="icon" href="scope.svg" type="image/svg+xml">
+  <link rel="preload" href="start.png" as="image">
+  <script type="module" src="controls.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr">Sleigh Command</h1>
+    <header>
+      <a class="brand" href="../" aria-label="ArtColony, back to the Vectrex exhibition">
+        <svg viewBox="-21 -17 42 34" aria-hidden="true"><circle r="12"/><ellipse rx="20" ry="5" transform="rotate(-32)"/><circle cx="-14" cy="5" r="2" fill="currentColor"/></svg>
+        ArtColony
+      </a>
+      <span class="arcade">Vector Arcade</span>
+      <div class="tools">
+        <button id="pause" hidden title="Pause (P)" aria-label="Pause game"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+        <button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83c-1 .4-1 1-1 2M12 17v.2"/></svg><span>How to play</span></button>
+        <button id="sound" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      </div>
+    </header>
+    <section id="tube" aria-label="Sleigh Command game">
+      <psanim-widget scale="1" fps="15" timeout="30000" tabindex="0"
+        alt="Sleigh Command. Start the mission to defend Santa."></psanim-widget>
+      <button id="start" class="action" disabled>Loading…</button>
+      <button id="skip" hidden>Skip intro ↠</button>
+      <section id="overlay" hidden>
+        <h2></h2>
+        <p></p>
+        <div><button id="again" class="action">Resume</button><button id="menu">Title screen</button></div>
+      </section>
+      <div id="error" role="alert" hidden>The player couldn’t load. <a href="./">Retry</a> or <a href="sleigh-command.mp4">watch the trailer</a>.</div>
+      <noscript>Enable JavaScript to play, or <a href="sleigh-command.mp4">watch the trailer</a>.</noscript>
+    </section>
+    <div id="deck">
+      <div class="best"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 3v5m-4 0h8"/></svg>Best <b id="best">000000</b></div>
+      <div class="hint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8H5m7 0h7"/><path d="M6 9v-1q0-5 5-5v6" fill="currentColor"/></svg>Click or hold to fire</div>
+      <div class="hint"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Aim <kbd>Space</kbd> Fire</div>
+      <div class="touch">Tap or hold to fire</div>
+      <button id="pulse" disabled><kbd>E</kbd> Pulse</button>
+    </div>
+    <div class="portrait">
+      <strong>Save Santa from NORAD</strong>
+      <p>A rogue AI has ordered a missile strike. Tap the incoming missiles to protect Santa through three waves.</p>
+      <span>Turn your phone sideways for a larger view.</span>
+    </div>
+    <footer>
+      <a href="../#games">← Exhibition</a>
+      <a href="sleigh-command.mp4" download>Trailer ↓</a>
+      <a href="sleigh-command.png" download>Poster ↓</a>
+      <button id="copy"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2-2a4.24 4.24 0 0 1 6 6l-3 3M13 17l-2 2a4.24 4.24 0 0 1-6-6l3-3"/></svg><span>Copy game link</span></button>
+    </footer>
+    <p class="sr" id="status" aria-live="polite"></p>
+    <dialog aria-labelledby="guide">
+      <form method="dialog">
+        <h2 id="guide">How to play</h2>
+        <p>NORAD’s AI has gone rogue. Protect Santa through three waves of ICBMs. Three hits bring down the sleigh.</p>
+        <p><strong>Tap or click</strong> near a missile. Hold and drag for rapid fire. On a keyboard, aim with the arrows or WASD and fire with Space.</p>
+        <p><strong>Chain blasts</strong> by hitting clusters. Quick interceptions multiply your score up to 5×. Each shield left at the end earns 500 points.</p>
+        <p><strong>Pulse</strong> clears the sky. Tap the Pulse button or press E. It recharges in 14 seconds.</p>
+        <p>Press P to pause, M for sound and F for fullscreen. Turn a phone sideways for a larger view.</p>
+        <button class="action">Got it</button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

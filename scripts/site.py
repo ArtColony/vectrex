@@ -9,6 +9,7 @@ from PIL import Image
 
 root = Path("build/site")
 root.mkdir(parents=True, exist_ok=True)
+subprocess.run(["scripts/sleigh.sh"], check=True)
 base = "https://github.com/ArtColony/vectrex/blob/main/"
 shutil.copy("site-src/gallery.css", root)
 blocks = []

@@ -1,0 +1,17 @@
+%!PS
+% Run under native PSCat at build time. Send just the two title paths to
+% the filesystem-free widget. Coordinates are tenths of a display unit.
+/num { 10 mul round cvi 10 string cvs print ( ) print } bind def
+/pair { exch num num } bind def
+/title { % name text size
+  /Orbitron-Regular findfont exch scalefont setfont
+  newpath dup stringwidth pop -2 div 0 moveto false charpath
+  (/) print 40 string cvs print ( {\n) print
+  { pair (M\n) print } { pair (L\n) print }
+  { 6 -2 roll pair 4 2 roll pair pair (C\n) print } { (Z\n) print } pathforall
+  (} bind def\n) print
+} def
+(VX begin\n) print
+/victoryTitle (MISSION ACCOMPLISHED) 54 title
+/defeatTitle (SLEIGH DOWN) 66 title
+(end\n) print

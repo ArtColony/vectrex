@@ -182,3 +182,67 @@ dialog h2 { font-size: 24px }
   #deck #pulse { justify-content:center; padding: 10px; border: 1px solid var(--rule); border-radius: 5px }
   #pulse kbd, #help span, .brand, .arcade, footer, #deck .hint, #deck .touch, #deck .best { display: none }
 }
+
+@font-face {
+  font-family: Orbitron;
+  src: url("fonts/catalog/Orbitron/Orbitron-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+:root { --display: Orbitron, var(--mono) }
+.arcade, h2, .action, #skip, #overlay div, #overlay p, #deck .best, .portrait strong, #pulse {
+  font-family: var(--display);
+}
+#start { font-size: 1.44cqw; white-space: nowrap; padding-inline: 1cqw }
+#overlay.results {
+  inset: auto 0 0;
+  height: 19%;
+  gap: .65cqw;
+  background: linear-gradient(transparent, #030617d9 20%, #030617fa);
+}
+#overlay.results h2 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+#overlay.results p { margin: 0; font-size: 1.54cqw; color: #effcff; letter-spacing: .06em }
+.results .action { height: 4.1cqw; font-size: 1.38cqw }
+#overlay.results div { font-size: 1.38cqw }
+#source { display: flex; align-items: center; padding: 9px 4px }
+#source-dialog {
+  width: min(1080px,95vw); height: min(900px,90dvh);
+  max-width: none; max-height: none; padding: 0; overflow: hidden;
+}
+#source-dialog[open] { display: flex; flex-direction:column }
+html:has(#source-dialog[open]) { overflow:hidden }
+.source-bar {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  font-size: 14px; padding: 12px 18px; border-bottom: 1px solid var(--rule);
+}
+#viewer-title { font-size: 16px; letter-spacing: .07em; margin-right: auto }
+#files { max-width: 100%; background: #081c30; color: #effcff; border: 1px solid #365169; border-radius: 5px; padding: 8px; font: 14px var(--mono) }
+#meta { margin-right: auto; color: #8eaacb; font: 13px var(--mono) }
+#listing {
+  display: flex; flex: 1; align-items: flex-start; overflow: auto; overscroll-behavior: contain;
+  background: #040a14; color: #def1ff; outline-offset: -2px; tab-size: 4;
+}
+#listing pre { flex: none; margin: 0; padding: 14px; font: 14px/1.55 var(--mono) }
+#listing code { font: inherit }
+#lines {
+  user-select: none; -webkit-user-select: none; text-align: right; position: sticky; left: 0;
+  background: #0a1828; color: #79a0c4; border-right: 1px solid var(--rule);
+}
+@media (max-width:680px), (max-height:620px) {
+  #source span { display: none }
+  #source { justify-content:center; min-width: 32px }
+  #source-dialog { width: 100vw; height: 100dvh; border: none; border-radius: 0 }
+  .source-bar { gap: 10px; padding: 9px 12px; font-size: 13px }
+  #viewer-title { font-size: 12px }
+  #listing pre { font-size: 12px; padding: 10px }
+}
+@media (max-width:600px) {
+  #start { font-size: 2.2cqw }
+  #overlay.results p { font-size: 1.92cqw }
+  #overlay.results div, .results .action { font-size: 2.1cqw }
+  .results .action { height: 5.5cqw }
+  #deck .best, .best b { font-size: 2.65vw }
+}
+@media (orientation:landscape) and (max-height:310px) {
+  .tools { gap: 0 }
+  .tools button, #source { min-height: 33px; padding: 4px }
+}

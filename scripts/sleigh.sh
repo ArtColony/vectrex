@@ -11,5 +11,10 @@ echo "dcb1290321e8d24ebd697cf20a93f0a49353aa7492b36aa9eab2dc20388bdc0c  .tools/$
 tar -xzf ".tools/$package" -C .tools/psanim-web --strip-components=1
 cp -R .tools/psanim-web/{widget.js,widget-worker.js,widget-core.js,drivers.js,psanim.js,psanim.wasm,LICENSE-*,third-party} build/site/sleigh/engine/
 cp -R site-src/sleigh/. build/site/sleigh/
-cat gallery/sleigh/head.ps lib/exposure.ps lib/relay.ps gallery/sleigh/{art,scenes}.ps > build/site/sleigh/command.ps
+mkdir -p build/site/sleigh/source
+cp gallery/sleigh/*.ps lib/{exposure,relay}.ps scripts/{sleigh.sh,trailer.mjs} build/site/sleigh/source/
+if [[ ! -x .tools/bin/pscat ]]; then scripts/bootstrap.sh; fi
+PSCAT_HOME="$PWD/site-src/sleigh" .tools/bin/pscat --headless gallery/sleigh/titles.ps > build/titles.ps
+cat gallery/sleigh/head.ps lib/exposure.ps lib/relay.ps gallery/sleigh/art.ps \
+  build/titles.ps gallery/sleigh/{finale,scenes}.ps > build/site/sleigh/command.ps
 node scripts/trailer.mjs "$@"

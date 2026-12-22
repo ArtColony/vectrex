@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { HZ, INTRO, mission, draw } from '../site-src/sleigh/mission.mjs';
+import { cue } from '../site-src/sleigh/score.mjs';
 import { loadEngine } from '../.tools/psanim-web/node.js';
 
 const folder = 'build/site/sleigh/';
@@ -16,19 +17,36 @@ function picture(g) {
   assert.equal(engine.takePrinted(),'');
 }
 
-const idle = mission();
+// Check the first burst, delivery, lights, title and animated hold. The
+// underlying game stays frozen, including its score, through each film.
+function finale(g,phase) {
+  const {score,time,shields,kills} = g;
+  for (const frame of [0,15,62,109,130,143,188,232,330]) {
+    while (g.endingFrame < frame) g.tick();
+    const values = new Map();
+    draw({setSignal:(k,v)=>values.set(k,v)},g);
+    assert.equal(values.get('phase'),phase);
+    assert.ok(Math.abs(values.get('ending')-frame/HZ)<.07);
+    picture(g);
+  }
+  assert.deepEqual([g.score,g.time,g.shields,g.kills],[score,time,shields,kills]);
+}
+
+const heard = [];
+const idle = mission(1,name=>heard.push(name));
 for (let i=0; i<INTRO*HZ; i++) {
   assert.equal(idle.mode,'intro');
   idle.tick();
 }
 assert.equal(idle.mode,'play');
-for (let i=0; i<12*HZ; i++) idle.tick();
+for (let i=0; i<12*HZ && idle.mode==='play'; i++) idle.tick();
 assert.equal(idle.mode,'lost');
 assert.equal(idle.shields,0);
 assert.equal(idle.score,0);
-picture(idle);
+finale(idle,4);
+assert.deepEqual(heard.slice(-2),['boom','lost']);
 
-const run = mission(42);
+const run = mission(42,name=>heard.push(name));
 run.skip();
 for (let i=0; i<4*HZ; i++) run.tick();
 assert.equal(run.missiles.length,2);
@@ -64,6 +82,12 @@ assert.equal(run.kills,48);
 assert.equal(run.shields,3);
 assert.deepEqual([...waves],[1,2,3]);
 assert.ok(run.score > 48*100+1500);
+finale(run,3);
+assert.deepEqual(heard.slice(-3),['won','drop','fanfare']);
+for (const name of ['boom','drop','fanfare']) {
+  const sound = cue(name);
+  assert.ok(sound.some(x=>x>.04) && sound.every(x=>Math.abs(x)<1));
+}
 
 const info = JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json',
   folder+'sleigh-command.mp4'])).streams;

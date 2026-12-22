@@ -1,9 +1,10 @@
 import {mission, HZ, draw} from './mission.mjs';
 import {cue, rate} from './score.mjs';
+import {installViewer} from './source.mjs';
 
 const el = id => document.getElementById(id);
 const player = document.querySelector('psanim-widget');
-const help = document.querySelector('dialog');
+const help = el('instructions');
 const keys = new Set();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let game, paused, last, bank = 0, high = 0, audio, muted = false, pointer;
@@ -66,13 +67,17 @@ function pause() {
   refresh();
 }
 function ended() { return game?.mode === 'won' || game?.mode === 'lost'; }
+function results() {
+  return ended() && game.endingFrame >= (game.mode === 'won' ? 3.6 : 3) * HZ;
+}
 function refresh() {
   const active = game && !paused && !ended();
   const playing = active && game.mode === 'play';
   el('start').hidden = !!game;
   el('pause').hidden = !active;
   el('skip').hidden = !active || game.mode !== 'intro';
-  el('overlay').hidden = !(paused || ended());
+  el('overlay').hidden = !(paused || results());
+  el('overlay').classList.toggle('results',results());
   el('tube').classList.toggle('playing', !!playing);
   el('pulse').disabled = !playing || game.charge < 1;
   let status = 'Sleigh Command. Start the mission.';
@@ -82,7 +87,7 @@ function refresh() {
   }
   if (paused || ended()) {
     const win = game.mode === 'won';
-    const title = paused ? 'Paused' : win ? 'Christmas saved!' : 'Sleigh down';
+    const title = paused ? 'Paused' : win ? 'Mission accomplished' : 'Sleigh down';
     const detail = paused ? 'Santa can wait.' :
       game.kills + ' intercepted  ·  ' + pads(game.score) + ' points' + (game.score > high ? '  ·  New best!' : '');
     if (!paused && game.score > high) {
@@ -93,7 +98,7 @@ function refresh() {
     el('overlay').querySelector('h2').textContent = title;
     el('overlay').querySelector('p').textContent = detail;
     el('again').textContent = paused ? 'Resume' : 'Play again';
-    el('again').focus({preventScroll:true});
+    if (paused || results()) el('again').focus({preventScroll:true});
     status = title + '. ' + detail;
   }
   el('status').textContent = status;
@@ -103,11 +108,17 @@ function refresh() {
 function frame(now) {
   if (!game) {
     player.setSignal('elapsed', reduced.matches ? 0 : Math.floor(now*.015)/15);
-  } else if (!paused && !ended()) {
+  } else if (!paused && !(results() && reduced.matches)) {
     bank += Math.min(.15, Math.max(0,(now-last)/1000));
     last = now;
     const {mode, wave, shields} = game;
+    const showing = results();
     while (bank >= 1/HZ) {
+      if (ended()) {
+        game.tick();
+        bank -= 1/HZ;
+        continue;
+      }
       const down = (a,b) => Number(keys.has(a) || keys.has(b));
       const dx = down('ArrowRight','KeyD') - down('ArrowLeft','KeyA');
       const dy = down('ArrowUp','KeyW') - down('ArrowDown','KeyS');
@@ -119,6 +130,12 @@ function frame(now) {
     }
     draw(player,game);
     if (mode !== game.mode || wave !== game.wave || shields !== game.shields) refresh();
+    if (!showing && results()) {
+      player.setAttribute('fps','15');
+      el('overlay').hidden = false;
+      el('overlay').classList.add('results');
+      if (!document.querySelector('dialog[open]')) el('again').focus({preventScroll:true});
+    }
     el('pulse').disabled = game.mode !== 'play' || game.charge < 1;
   }
   requestAnimationFrame(frame);
@@ -166,8 +183,12 @@ el('full').onclick = async () => {
     else await document.documentElement.requestFullscreen();
   } catch { el('full').hidden = true; }
 };
-el('help').onclick = () => {
+function pauseForDialog() {
   if (game && !paused && !ended()) pause();
+}
+installViewer(pauseForDialog);
+el('help').onclick = () => {
+  pauseForDialog();
   help.showModal();
 };
 el('copy').onclick = async () => {
@@ -179,7 +200,7 @@ el('copy').onclick = async () => {
   } catch { window.prompt('Copy the game link',url); }
 };
 window.addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey || help.open) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
   const k = e.code;
   if ((k === 'Space' || k === 'Enter') && e.target.closest('a,button') &&
       (e.target.matches(':focus-visible') || !game || ended() || paused)) return;
@@ -194,7 +215,8 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (k === 'KeyP' || k === 'Escape') return pause();
-  if (paused || ended()) {
+  if (ended() && !results()) return;
+  if (paused || results()) {
     if (k === 'Enter' || k === 'Space') el('again').click();
     return;
   }

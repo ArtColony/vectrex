@@ -42,6 +42,35 @@ export function cue(name, index = 0) {
     case 'hit': tone(152,25,.43,.22); chime([74 + index*2],0,.09); break;
     case 'pulse': tone(66,1000,.96,.20,0,true); chime([71,74,79,83],.06,.11); break;
     case 'hurt': tone(198,31,.87,.30,0,true); break;
+    case 'drop': tone(1250,285,1.23,.1,0,true); break;
+    case 'fanfare': {
+      // A bell over two harmonised brass voices, resolving on a long G.
+      chime([91,86,83,79,83,86,91],.105,.13);
+      const phrase = [67,67,67,74,71,74,79];
+      phrase.forEach((note,i) => {
+        const start = .35 + [0,.15,.3,.48,.91,1.15,1.44][i];
+        const f = 440 * 2**((note-69)/12);
+        const length = i===6 ? 1.7 : i===3 ? .83 : .36;
+        tone(f,f,length,.15,start,true);
+        tone(f*.75,f*.75,length,.09,start,true);
+        tone(f*.5,f*.5,length,.12,start);
+      });
+      break;
+    }
+    case 'boom': {
+      tone(145,22,1.3,.34);
+      tone(71,26,2.2,.22,.14);
+      const noise = new Float32Array(rate*2);
+      let seed = 517, low = 0;
+      for (let i=0; i<noise.length; i++) {
+        seed = Math.imul(1664525,seed) + 1013904223 | 0;
+        const u = i/noise.length;
+        low += (.036 + .29*Math.exp(-42*u))*(seed/2147483648-low);
+        noise[i] = .57*low*(1-u)**2;
+      }
+      tracks.push([0,noise]);
+      break;
+    }
     case 'won': chime([67,71,74,79,76,79,83,86,91],.14,.17); break;
     case 'lost': chime([66,64,59,52],.23,.17); break;
   }

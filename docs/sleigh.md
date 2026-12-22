@@ -13,9 +13,15 @@ multiplier up to 5×. Pulse (E) sweeps the sky and needs 14 seconds to recharge.
 Save at least one shield through wave three to win. The best score stays in
 this browser. P pauses, F toggles fullscreen where available and M mutes.
 
+[View source](https://artcolony.github.io/vectrex/sleigh/#source) opens a
+line-numbered reader. Choose a program from the file menu to inspect the
+individual PostScript modules, game logic, browser controls or sound cues.
+Opening the viewer during a flight pauses play.
+
 ## Build locally
 
 Use Node.js 22 or 24, Bash, curl, shasum and FFmpeg with libx264 and AAC.
+The build uses the repository bootstrap for PSCat 0.8.0 if needed.
 From the repository root run the following commands.
 
 ```sh
@@ -51,3 +57,15 @@ launch pattern and quadratic flight paths make replays reproducible.
 `scripts/trailer.mjs` drives the same simulation and renders the same
 PostScript in Node. The procedural score in `score.mjs` supplies both the
 movie audio and live Web Audio cues.
+
+When the final missile hits or is intercepted, the flight clock stops.
+A second clock drives the mushroom cloud or the Christmas delivery in
+`gallery/sleigh/finale.ps`. The score and replay controls appear after
+the title has been drawn. The scene keeps moving unless the browser
+requests reduced motion.
+
+The [Orbitron Project Authors](https://github.com/theleagueof/orbitron)
+provide the display face under the [SIL Open Font License](../site-src/sleigh/fonts/catalog/Orbitron/OFL.txt).
+Native PSCat traces both title strings at build time with
+`gallery/sleigh/titles.ps`. The widget receives the paths and the web
+controls use the same bundled font.

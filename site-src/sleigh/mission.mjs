@@ -23,7 +23,7 @@ export function mission(seed = 1, sound = () => {}) {
     return randomState / 4294967296;
   };
   const g = {
-    mode: 'intro', time: 0, wave: 1, waveTime: 0, launched: 0, score: 0, shields: 3,
+    mode: 'intro', time: 0, endingFrame: 0, wave: 1, waveTime: 0, launched: 0, score: 0, shields: 3,
     kills: 0, charge: 1, combo: 0, streak: 0, cooldown: 0, hurt: 0, pulseAge: 2,
     missiles: [], bursts: [], aim: [480, 220], firing: false,
     skip() { g.mode = 'play'; g.time = 0; sound('wave'); },
@@ -61,7 +61,15 @@ export function mission(seed = 1, sound = () => {}) {
   }
 
   function tick() {
-    if (g.mode === 'won' || g.mode === 'lost') return;
+    // Freeze the last flight coordinates. Only the finale clock advances.
+    if (g.mode === 'won' || g.mode === 'lost') {
+      g.endingFrame++;
+      if (g.mode === 'won') {
+        if (g.endingFrame === 72) sound('drop');
+        if (g.endingFrame === 139) sound('fanfare');
+      } else if (g.endingFrame === 108) sound('lost');
+      return;
+    }
     g.time += dt;
     if (g.mode === 'intro') {
       const frame = Math.round(g.time * HZ);
@@ -105,12 +113,12 @@ export function mission(seed = 1, sound = () => {}) {
         g.shields--;
         g.hurt = .85;
         g.combo = 0;
-        sound('hurt');
         if (!g.shields) {
           g.mode = 'lost';
-          sound('lost');
+          sound('boom');
           return;
         }
+        sound('hurt');
       } else survivors.push(m);
     }
     g.missiles = survivors;
@@ -133,10 +141,16 @@ const radius = b => b.size * (1 - (1 - b.age / .62) ** 3);
 
 export function draw(player, g) {
   const put = (name, value) => player.setSignal(name, value);
-  put('phase', g.mode === 'intro' ? 1 : 2);
+  put('phase', {intro:1, play:2, won:3, lost:4}[g.mode]);
   put('elapsed', g.time);
   if (g.mode === 'intro') return;
   const [x, y] = sleigh(g.time);
+  if (g.mode !== 'play') {
+    put('x',x);
+    put('y',y);
+    put('ending', g.endingFrame < 4*HZ ? g.endingFrame/HZ : Math.floor(g.endingFrame/4)/15);
+    return;
+  }
   const [ax, ay] = g.aim;
   const scalars = {x, y, ax, ay, reload:g.cooldown, life:g.shields, score:g.score, wave:g.wave,
     intro:g.waveTime, streak:g.combo, hurt:g.hurt, pulse:g.pulseAge, charge:g.charge};

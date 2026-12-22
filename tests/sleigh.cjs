@@ -21,8 +21,17 @@ async function verify() {
       assert.equal(await widget.evaluate(w=>w.thread),'worker');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.screenshot({path:'gallery-sleigh-'+width+'.png'});
+      await click('source');
+      await page.waitForFunction(()=>document.querySelector('#code').textContent.startsWith('%!PS'));
+      await page.selectOption('#files','gallery/sleigh/finale.ps');
+      await page.waitForFunction(()=>document.querySelector('#code').textContent.startsWith('% End sequences'));
+      const counts = await page.evaluate(()=>['code','lines'].map(id=>
+        document.getElementById(id).textContent.split('\n').length));
+      assert.equal(counts[0],counts[1]);
+      assert.equal(await page.getAttribute('#download','href'),'source/finale.ps');
+      await click('close-source');
       await click('help');
-      await page.locator('dialog button').click();
+      await page.locator('#instructions button').click();
       await click('start');
       await wait('phase',1);
       if (mobile) {

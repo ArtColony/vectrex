@@ -1,0 +1,363 @@
+% Calibrations, not machine specifications. Time in seconds. Distances
+% (including times expressed at unit velocity) in viewport units.
+VX begin
+/v.modes v.modes 16 dict copy def
+v.modes begin
+/console << /Mode /Physical /Hz 50 /Budget 15000 /Flight 6 /Settle 8
+  /Fast .009 /Slow .041 /Tail .16 /History 6 /Ring .24 /Width 1.48
+  /Exposure 1.55 /Shutter .016 /Jitter .19 /Halo 1.25 >> def
+/arcade << /Mode /Physical /Hz 54 /Budget 18000 /Compensate .74 /Settle 3
+  /Fast .007 /Slow .025 /Tail .16 /History 5 /Exposure 1.38 /Shutter .016
+  /Palette [[.88 .94 1]] /Width 1.32 /Halo .77 /Turn .14 /Jitter .12 >> def
+/prism << /Mode /Physical /Hz 57 /Budget 24000 /Compensate .38 /Settle 6
+  /Fast .007 /Slow .031 /Tail .13 /History 5 /Shutter .016 /Width 1.54
+  /Exposure 1.45 /Ring .32 /Black [.057 .052 .092] /Jitter .13
+  /Palette [[.84 .93 1] [.055 .82 1] [1 .105 .22] [1 .63 .07] [.05 1 .55] [.58 .25 1]] >> def
+/bench << /Mode /Physical /Hz 62 /Budget 9800 /Fast .012 /Slow .049
+  /Tail .21 /Shutter .016 /History 7 /Width 1.9 /Turn 0 /Ring .08 /Jitter .1
+  /Palette [[.115 1 .54]] /Black [.069 .168 .145] /Exposure 1.52 >> def
+/radar << /Mode /Physical /Hz 32 /Budget 8400 /Fast .014 /Slow .35 /Tail .78
+  /History 40 /Shutter .025 /Width 1.86 /Exposure 1.65 /Jitter .24 /Turn .08
+  /Palette [[.56 .81 1]] /After [1 .81 .18] /Black [.15 .145 .075] >> def
+/terminal << /Mode /Physical /Hz 60 /Budget 34500 /Flight 3 /Compensate .61
+  /Width 1.12 /Ring .12 /Edge .08 /Turn .12 /Jitter .09 /Halo .74
+  /Black [.049 .099 .077] /Palette [[.37 1 .65]]
+  /Fast .011 /Slow .045 /Tail .25 /Shutter .018 /History 7 /Exposure 1.38 >> def
+end
+
+/v.ideal <<
+ /vx.path { gsave v.base setmatrix v.ink aload pop setrgbcolor
+   Width v.weight mul setlinewidth 1 setlinejoin 1 setlinecap stroke grestore newpath } bind
+ /vx.dwell { pop gsave newpath v.ink aload pop setrgbcolor
+   moveto v.base setmatrix currentpoint Width v.weight mul .5 mul 0 360 arc fill grestore } bind
+ /vx.blank { pop pop } bind
+>> def
+
+% Response of an impulse aged 'a' in a rectangular shutter ending now.
+% Weight is the fraction of total light emitted inside the shutter.
+% The integral is zero for future events. No window renormalization.
+/v.integral {
+  /v.tau exch def
+  2.718281828 v.age Shutter sub 0 max neg v.tau div exp
+  2.718281828 v.age neg v.tau div exp sub
+} bind def
+/v.capture {
+  /v.age exch def
+  /v.fast Fast v.integral 1 Tail sub mul def
+  /v.slow Slow v.integral Tail mul def
+  /v.light v.fast v.slow add def
+} bind def
+
+% Circular photometer. Intersect each slice with a disc in tube space
+% before thresholding, colour mixing, gamma, halo or highlight compression.
+/v.probe {
+  24 dict begin
+    Probe aload pop /v.radius2 exch v.sq def
+    /v.cy exch v.ya sub def /v.cx exch v.xa sub def
+    /v.lo 0 def /v.hi 0 def
+    v.actual .00001 lt {
+      v.cx v.sq v.cy v.sq add v.radius2 le { /v.hi 1 def } if
+    } {
+      /v.centre v.cx v.xb v.xa sub mul v.cy v.yb v.ya sub mul add v.actual div def
+      /v.disc v.radius2 v.cx v.sq v.cy v.sq add sub v.centre v.sq add def
+      v.disc 0 gt {
+        /v.lo v.centre v.disc sqrt sub v.actual div 0 max def
+        /v.hi v.centre v.disc sqrt add v.actual div 1 min def
+      } if
+    } ifelse
+    v.hi v.lo gt {
+      /v.work v.hi v.lo sub v.slice mul v.p mul v.rate div def
+      v.elapsed v.cost sub v.prev sub v.slice v.lo v.hi add .5 mul mul sub v.rate div v.capture
+      /v.local v.local v.work add store
+      /v.excitation v.excitation v.work 2.718281828 v.age neg Fast div exp 1 Tail sub mul
+        2.718281828 v.age neg Slow div exp Tail mul add mul add store
+      /v.captured v.captured v.work v.light mul add store
+    } if
+  end
+} bind def
+% Queue radiant exposure, before optical compression. Each record has
+% the same geometry layout as the artistic beam log.
+/v.hit {
+  /v.dose exch def
+  v.dose .003 gt {
+    v.logged 100000 lt v.check
+    v.logged 256 mod 0 eq { v.steps v.logged 256 idiv 256 array put } if
+    /v.color v.ink def
+    After null ne v.light 0 gt and {
+      /v.color [ 0 1 2 { /v.i exch def
+        v.ink v.i get v.fast mul After v.i get v.slow mul add v.light div
+      } for ] def
+    } if
+    [ v.xa v.ya v.xb v.yb 0 1 v.color v.dose v.weight ]
+    v.steps v.logged 256 idiv get v.logged 256 mod 3 -1 roll put
+    /v.logged v.logged 1 add store
+  } if
+} bind def
+% Time-varying deflection error excited by a step in commanded velocity.
+/vx.response {
+  /v.z exch def
+  v.z 6 gt { 0 } { v.z 168 mul sin 2.718281828 v.z neg exp mul } ifelse
+} bind def
+/v.pointAt {
+  /v.f exch def
+  v.x v.dx v.f mul add v.jx add
+  v.y v.dy v.f mul add v.jy add
+  v.bend {
+    /v.dt v.f v.duration mul v.recover div def
+    exch v.rx v.dt vx.response mul add
+    exch v.ry v.dt Vertical div vx.response mul add
+  } if
+} bind def
+% Integrate moving spot at the midpoint of each slice, clipping the
+% last slice exactly at the shutter close. Long strokes get more slices.
+/v.emit {
+  /v.span v.elapsed v.deadline min v.cost sub v.duration min def
+  v.span 0 gt v.p 0 gt and {
+    /v.bend Ring 0 gt v.rx abs v.ry abs add .22 gt v.dx abs v.dy abs add 23 gt and v.ry abs v.rx abs add 1.4 gt or and def
+    /v.parts v.span v.rate div Fast .28 mul .0012 min div ceiling 1 max 64 min def
+    v.bend { /v.parts v.parts v.duration v.recover div 1.8 mul sqrt ceiling 9 max 30 min max def } if
+    /v.prev 0 def
+    0 v.pointAt /v.ya exch def /v.xa exch def
+    1 1 v.parts {
+      /v.part exch def
+      % Concentrate samples in the first few settling times.
+      /v.frac v.part v.parts div def
+      /v.until v.bend { v.frac v.sq } { v.frac } ifelse v.span mul def
+      /v.slice v.until v.prev sub def
+      v.until v.duration div v.pointAt /v.yb exch def /v.xb exch def
+      v.elapsed v.cost sub v.prev v.until add .5 mul sub v.rate div v.capture
+      % Constant power times residence time. Spot diameter limits the
+      % density at zero velocity. A hold stays at one point.
+      /v.actual v.xb v.xa sub v.yb v.ya sub v.dist def
+      Probe null ne { v.probe } if
+      v.p v.slice mul v.actual v.stationary { 3 } { v.slice .058 mul .01 max } ifelse max div
+      v.light mul Exposure mul v.hit
+      /v.prev v.until def /v.xa v.xb def /v.ya v.yb def
+    } for
+  } if
+} bind def
+
+% x y duration power -> - . Blank travel also advances the clock.
+/v.event {
+  /v.p exch def /v.duration exch def /v.destY exch def /v.destX exch def
+  /v.dx v.destX v.x sub def /v.dy v.destY v.y sub def
+  /v.stationary v.dx abs v.dy abs add .00001 lt def
+  v.duration 0 gt {
+    /v.energy v.energy v.deadline v.cost sub 0 max v.duration min v.p mul add store
+    v.dry not {
+      /v.rx v.lastX v.dx v.duration div sub Ring mul def
+      /v.ry v.lastY v.dy v.duration div sub Ring mul Vertical mul def
+      v.stationary { /v.rx 0 def /v.ry 0 def } if
+      v.p 0 gt { v.emit } if
+      /v.lastX v.dx v.duration div store /v.lastY v.dy v.duration div store
+    } if
+    /v.cost v.cost v.duration add store
+  } if
+  /v.x v.destX store /v.y v.destY store
+} bind def
+/v.jump {
+  v.guard /v.my exch def /v.mx exch def
+  /v.jumpD v.x v.mx sub v.y v.my sub v.dist def
+  v.jumpD .001 gt {
+    /v.fly v.jumpD .28 mul def
+    /v.off v.fly Extinction min def
+    v.off 0 gt {
+      v.x v.mx v.off v.fly div vx.mix v.y v.my v.off v.fly div vx.mix
+      v.off v.prior .36 mul v.event
+    } if
+    v.mx v.my v.fly v.off sub v.power Retrace mul v.event
+    /v.blank v.blank v.fly add Settle add store
+    /v.cost v.cost Settle add store
+    /v.lastX v.lastX 2.718281828 Settle neg v.recover div exp mul store
+    /v.lastY v.lastY 2.718281828 Settle neg v.recover div exp mul store
+    /v.new true store /v.prior 0 store
+  } if
+} bind def
+/v.trace {
+  v.guard /v.ty exch def /v.tx exch def
+  /v.lx v.tx v.x sub def /v.ly v.ty v.y sub def /v.length v.lx v.ly v.dist def
+  v.length .0001 gt {
+    /v.vectors v.vectors 1 add store /v.distance v.distance v.length add store
+    /v.lx v.lx v.length div def /v.ly v.ly v.length div def
+    v.new not Turn 0 gt and {
+      /v.pause 1 v.ux v.lx mul v.uy v.ly mul add sub 0 max Turn mul def
+      v.pause .08 gt { v.x v.y v.pause v.power v.event } if
+    } if
+    /v.travel v.length Flight max v.speed div def
+    /v.drive v.power v.length v.travel div Compensate exp mul def
+    v.new Ignition 0 gt and {
+      /v.rise v.travel Ignition min def
+      v.x v.tx v.rise v.travel div vx.mix v.y v.ty v.rise v.travel div vx.mix
+      v.rise v.drive .24 mul v.event
+      /v.travel v.travel v.rise sub def
+    } if
+    v.tx v.ty v.travel v.drive v.event
+    /v.ux v.lx store /v.uy v.ly store /v.new false store /v.prior v.drive store
+  } if
+} bind def
+/v.endpoint {
+  v.holdEnd 0 gt v.new not and { v.x v.y v.holdEnd 4 mul v.power v.event } if
+} bind def
+/v.physical <<
+ /vx.path {
+   gsave 60 dict begin v.base setmatrix /v.placed false def flattenpath
+    { v.placed { v.endpoint } if /v.placed true def v.project /v.oy exch def /v.ox exch def v.ox v.oy v.jump }
+    { v.project v.trace } { stop } { v.ox v.oy v.trace } pathforall v.placed { v.endpoint } if
+   end grestore newpath
+ } bind
+ /vx.blank { gsave 60 dict begin newpath moveto v.base setmatrix currentpoint
+   v.project v.jump end grestore } bind
+ /vx.dwell { gsave 60 dict begin dup 0 ge 1 index 100 le and v.check /v.hold exch def
+    newpath moveto v.base setmatrix currentpoint v.project v.jump
+    v.x v.y v.hold 4 mul v.power v.event /v.prior v.power store
+   end grestore } bind
+>> def
+/v.init {
+  /v.holdEnd 0 def /v.power 1 def /v.weight 1 def /v.speed Speed def 0 vx.color
+  /v.cap 1 def /v.points 0 def /v.prior 0 def /v.new true def
+  /v.cost 0 def /v.blank 0 def /v.distance 0 def /v.vectors 0 def /v.energy 0 def
+  /v.x v.hw def /v.y v.hh def /v.ux 0 def /v.uy 0 def
+  /v.lastX 0 def /v.lastY 0 def /v.recover Recovery .001 max def
+  /v.rate Budget Hz mul def
+} bind def
+/v.cycle {
+  v.init
+  /v.elapsed Time v.t sub v.rate mul def
+  /v.jx v.t 1967 mul Seed add sin Jitter mul def
+  /v.jy v.t 1421 mul Seed sub cos Jitter mul def
+  gsave newpath v.physical begin 100 dict begin v.scene end end grestore
+  60 dict begin v.hw v.hh v.jump end
+} bind def
+% Avoid stale state when rendering arbitrary out-of-order samples.
+/v.clock {
+  /v.tick 1 Hz div def /v.epoch 0 def
+  Plan null eq {
+    /v.epoch Time Hz mul .00000001 add floor cvi def
+    /v.deadline Budget def
+  } {
+    /v.deadline 1e15 def
+    Plan length 2 ge v.check Time Plan dup length 1 sub get lt v.check
+    /v.top Plan length 1 sub def
+    { v.top v.epoch sub 1 le { exit } if
+      /v.mid v.top v.epoch add 2 idiv def
+      Plan v.mid get Time le { /v.epoch v.mid def } { /v.top v.mid def } ifelse
+    } loop
+    /v.tick Plan 1 get def
+    Time 0 lt { /v.epoch Time v.tick div floor cvi def } if
+  } ifelse
+} bind def
+/v.frameStart {
+  Plan null eq 1 index 0 lt or { v.tick mul } { Plan exch get } ifelse
+} bind def
+/v.history {
+  /v.local 0 def /v.excitation 0 def /v.captured 0 def
+  /v.dry false def /v.logged 0 def /v.steps 391 array def
+  v.clock
+  History 1 sub -1 0 {
+    90 dict begin
+    /v.back exch def /v.t v.epoch v.back sub v.frameStart def
+    /v.age Time v.t sub def /vx.oldest { v.back History 1 sub eq } def
+    v.cycle
+    v.back 0 eq {
+      /v.stats << /LocalEnergy v.local /Excitation v.excitation /Captured v.captured
+       /Vectors v.vectors /Distance v.distance /Energy v.energy v.rate div
+       /Draw v.cost v.blank sub v.rate div /Blank v.blank v.rate div
+       /Period v.epoch 1 add v.frameStart v.t sub /Start v.t /Clock Time >> store
+    } if
+    end
+  } for
+} bind def
+/v.develop {
+  /v.gain 1 def
+  v.pooling { v.pool v.deposit v.scatter } if
+  1 setlinejoin /v.open false def
+  0 1 v.logged 1 sub {
+    v.next
+    /v.still v.x0 v.x1 eq v.y0 v.y1 eq and def
+    % Adjacent chords with nearly the same radiant exposure can share
+    % one stroke. Preserve visits, reversals, dose changes and points.
+    v.open {
+      v.x0 v.lastU ne v.y0 v.lastV ne or v.tint v.inkNow ne or
+      v.mass v.size ne or v.flux v.density sub abs v.density .085 mul gt or
+      v.still or v.n 12 ge or v.x1 v.x0 sub v.a mul v.y1 v.y0 sub v.b mul add 0 le or
+      { v.finish } if
+    } if
+    v.open not {
+      newpath v.x0 v.y0 moveto /v.open true def /v.n 0 def
+      /v.tint v.inkNow def /v.density v.flux def /v.size v.mass def /v.dot v.still def
+    } if
+    /v.lastU v.x1 def /v.lastV v.y1 def
+    /v.a v.x1 v.x0 sub def /v.b v.y1 v.y0 sub def /v.n v.n 1 add def
+    v.dot { .01 0 rlineto v.finish } { v.x1 v.y1 lineto } ifelse
+  } for
+  v.open { v.finish } if
+} bind def
+/v.finish {
+    /v.open false def
+    /v.e v.density 1 Gamma div exp def
+    /v.focus v.lastU v.hw div 1 sub v.sq v.lastV v.hh div 1 sub v.sq add Edge mul 1 add def
+    /v.wt Width v.size mul v.focus mul 1 v.e v.e 1 add div Bloom mul add mul def
+    1 setlinecap
+    Halo 0 gt {
+      v.outer
+      v.dot {
+        19 -1 3 { dup v.sq 8 add 1.24 exch div Halo mul v.pass } for
+      } {
+        v.e .18 lt { 0 setlinecap } if
+        12 .009 Halo mul v.pass 9 .017 Halo mul v.pass
+        6 .036 Halo mul v.pass 4 .072 Halo mul v.pass 2.8 .109 Halo mul v.pass
+      } ifelse
+    } if
+    v.tint aload pop setrgbcolor
+    v.dot not { 0 setlinecap } if
+    1.93 .47 v.pass 1.24 1.2 v.pass
+    v.tint { dup 1 exch sub v.mode /prism eq { .27 } { .58 } ifelse mul add } forall setrgbcolor
+    .75 1.18 v.pass
+} bind def
+/v.instrument {
+  v.c begin 100 dict begin
+  v.face
+  Mode /Ideal eq {
+    v.init /v.age 0 def gsave v.ideal begin 100 dict begin v.scene end end grestore
+  } {
+    v.mode /console eq { /v.mode /mono def } if
+    v.mode /bench eq { /v.mode /scope def } if
+    /v.pooling Halo 0 gt Glass 0 gt and def
+    /v.stats null def
+    v.history v.develop
+    1 setalpha newpath v.stats begin Meter end
+  } ifelse
+  end end
+} bind def
+% Compile cycle starts once during movie setup. Each sweep samples the
+% scene at its own start. The vector list returns to centre before idle.
+/v.plan {
+  v.setup v.c begin 90 dict begin
+  /vx.oldest { false } def /v.dry true def /v.deadline 1e15 def /v.t 0 def /v.index 0 def
+  /v.timeline v.stop Hz mul ceiling cvi 3 add array def
+  {
+    v.timeline v.index v.t put /v.index v.index 1 add def
+    v.t v.stop gt { exit } if
+    save count /v.mark exch def
+    { 80 dict begin v.cycle v.cost Budget max v.rate div end
+      count v.mark 1 add eq v.check } stopped
+    { countdictstack v.depth 2 add sub { end } repeat
+      count v.mark sub { pop } repeat restore stop } if
+    exch restore
+    v.t add /v.t exch def
+  } loop
+  v.timeline 0 v.index getinterval
+  end end
+} bind def
+end
+/vx.schedule {
+  VX begin 50 dict begin
+  /v.stop exch def /v.scene exch def /v.options exch def /v.mode exch def
+  /v.depth countdictstack def /v.rng rrand def
+  gsave count /v.floor exch def
+  { v.stop 0 gt v.stop 120 le and v.check v.plan count v.floor 1 add eq v.check } stopped
+  countdictstack v.depth sub { end } repeat
+  { count v.floor sub { pop } repeat grestore v.rng srand end end
+    (vx.schedule) errordict /rangecheck get exec }
+  { grestore v.rng srand end end } ifelse
+} bind def

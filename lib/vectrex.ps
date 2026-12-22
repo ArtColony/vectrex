@@ -1,9 +1,12 @@
 %!PS
-% Vectrex 0.2.0. Load once from the repository root.
-/VX 100 dict def
+% Vectrex 0.3.0. Load once from the repository root.
+/VX 200 dict def
 VX begin
-/Version (0.2.0) def
+/Version (0.3.0) def
 /v.defaults <<
+ /Mode /Artistic /Plan null /Probe null /Meter {} /Shutter .015 /History 6 /Flight 0
+ /Recovery 5 /Turn .3 /Settle 4 /Ignition 0 /Extinction 0 /Compensate 0
+ /Ring .14 /Vertical 1.15 /Edge .18 /Bloom .24 /After null
  /Quiet false /Grid 0 /Pulse 1 /Haze 0 /Size [960 640] /Seed 71 /Time 0 /Samples 1 /Step .02
  /Speed 1 /Budget 30000 /Exposure 1 /Gamma 1 /Halo 1 /Glass 1
  /Jitter .21 /Ripple .33 /Retrace 0 /Corner .42 /Kick 0
@@ -26,6 +29,9 @@ VX begin
 >> def
 /v.check { not { (invalid vectrex input) errordict /rangecheck get exec } if } bind def
 /v.limits <<
+ /Shutter [.00001 .5] /History [1 90] /Flight [0 1000] /Recovery [0 500]
+ /Settle [0 2000] /Turn [0 50] /Ignition [0 200] /Extinction [0 500]
+ /Ring [0 30] /Vertical [.2 5] /Edge [0 2] /Compensate [0 1] /Bloom [0 2]
  /Pulse [0 2] /Grid [0 1000] /Haze [0 2]
  /Seed [0 2147483647] /Time [-1e7 1e7] /Samples [1 12] /Step [.001 .25]
  /Speed [.05 20] /Budget [1 1e7] /Exposure [0 6] /Gamma [.5 2] /Halo [0 4]
@@ -36,13 +42,18 @@ VX begin
   dup length 3 eq v.check { dup 0 ge exch 1 le and v.check } forall
 } bind def
 /v.setup {
-  /v.c v.defaults 48 dict copy def
+  /v.c v.defaults 100 dict copy def
   v.modes v.mode get v.c copy pop
   v.options { exch dup v.defaults exch known v.check exch v.c 3 1 roll put } forall
   v.limits {
     exch v.c exch get exch aload pop 2 index ge 3 1 roll ge and v.check
   } forall
   v.c begin
+    Mode /Artistic eq Mode /Ideal eq or Mode /Physical eq or v.check
+    Mode /Ideal eq { /Glass 0 def /Grid 0 def /Black [0 0 0] def } if
+    History type /integertype eq v.check
+    Probe null ne { Probe length 3 eq v.check Probe 2 get 0 gt v.check } if
+    After null ne { After v.rgb } if
     Quiet { /Ripple 0 def /Jitter 0 def /Pulse 0 def } if
     Samples type /integertype eq v.check
     Size length 2 eq v.check Size { dup 1 ge exch 8192 le and v.check } forall
@@ -52,7 +63,7 @@ VX begin
   /v.hw v.w 2 div def /v.hh v.h 2 div def
   /v.tube v.mode /laser ne v.c /Glass get 0 gt and def
   /v.base matrix currentmatrix def
-  /v.t v.c /Time get def
+  /v.t v.c /Time get def /v.holdEnd 0 def
 } bind def
 
 /v.dist { dup mul exch dup mul add sqrt } bind def
@@ -188,6 +199,9 @@ VX begin
 } bind def
 /v.render {
   v.setup newpath 0 0 v.w v.h rectclip /Normal setblendmode 1 setalpha [] 0 setdash
+  v.c /Mode get /Artistic eq { v.art } { v.instrument } ifelse
+} bind def
+/v.art {
   /v.pooling v.c /Halo get 0 gt v.c /Glass get 0 gt and def
   /v.passes v.c /Samples get array def
   v.pooling { v.pool } if
@@ -219,3 +233,5 @@ end
 (lib/scatter.ps) run
 (lib/relay.ps) run
 (lib/motion.ps) run
+(lib/physics.ps) run
+(lib/instruments.ps) run

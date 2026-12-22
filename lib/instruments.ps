@@ -1,0 +1,30 @@
+% Equal-time XY input and glyph-by-glyph control. Both work in all modes.
+VX begin
+/vx.sweep {
+  16 dict begin /v.source exch def /v.nominal exch def /v.npts exch def
+    v.npts type /integertype eq v.check
+    v.npts 1 ge v.npts 65536 le and v.nominal 0 gt and v.check
+    /v.original v.speed def
+    0 v.source /v.sy exch def /v.sx exch def
+    1 1 v.npts {
+      v.npts div v.source /v.ty exch def /v.tx exch def
+      v.sx v.tx sub v.sy v.ty sub v.dist v.nominal div v.original mul .05 max 20 min vx.speed
+      v.sx v.sy v.tx v.ty vx.line
+      /v.sx v.tx def /v.sy v.ty def
+    } for
+    v.original vx.speed
+  end
+} bind def
+/vx.glyphs {
+  gsave 12 dict begin /v.style exch def /v.string exch def /v.height exch def translate
+    /v.one 1 string def
+    0 1 v.string length 1 sub {
+      /v.ix exch def v.one 0 v.string v.ix get put
+      v.one 0 get v.ix v.style
+      0 0 v.height v.one vx.text
+      v.height 8 mul 9 div 0 translate
+    } for
+  end grestore
+} bind def
+/vx.endhold { dup 0 ge 1 index 10 le and v.check /v.holdEnd exch store } bind def
+end

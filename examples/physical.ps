@@ -1,0 +1,11 @@
+%!PS
+<< /PageSize [480 320] >> setpagedevice
+(lib/vectrex.ps) run
+/console << /Size [480 320] /Time .016 /Probe [240 160 8]
+  /Meter { [Vectors Energy LocalEnergy Excitation Captured] == } >> {
+  .55 vx.power
+  240 160 translate
+  7 { -120 0 120 0 vx.line 25.714 rotate } repeat
+  0 0 2 vx.dwell
+} vx.render
+showpage

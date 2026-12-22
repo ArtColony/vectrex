@@ -29,6 +29,24 @@ currentlinewidth 7 eq assert currentalpha .71 sub abs .001 lt assert
 currentpoint 18 eq exch 21 eq and assert rrand 42 eq assert
 v.power 808 eq n 123 eq and exposure 234 eq and assert
 /vx.color where { pop false assert } if
+% Error unwinding and operator isolation for the physical backend.
+666
+{ /console << >> { 20 20 -2 vx.dwell } 1 vx.schedule } stopped assert
+{ /console << /History 0 >> {} vx.render } stopped assert
+{ /console << /Probe [1 2 0] >> {} vx.render } stopped assert
+{ /console << /Mode /Other >> {} vx.render } stopped assert
+{ /console << /Size [128 96] >> { gsave 4 dict begin 2 -1 vx.speed } vx.render } stopped assert
+/clockart {
+  .1 vx.endhold 20 20 12 (AB) { pop pop } vx.glyphs
+  10 3 { 60 mul 10 add 45 } vx.sweep
+} def
+/clocktest /console << /Size [128 96] >> /clockart load .25 vx.schedule def
+/console << /Size [128 96] /Plan clocktest /Time .15 >> /clockart load vx.render
+count 1 eq assert 666 eq assert
+countdictstack depth eq assert currentpoint 18 eq exch 21 eq and assert
+currentlinewidth 7 eq assert rrand 42 eq assert
+(physical-state-ok) =
+
 /RelayNine findfont 18 scalefont setfont (A0 ) stringwidth 0 eq exch 48 sub abs .001 lt and assert
 VX begin
 (ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .:,;!?+-=/\\|[]\(\)<>*%#'"_^&$@) {

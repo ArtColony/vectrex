@@ -1,0 +1,32 @@
+%!PS
+<< /Size [960 640] /Duration 10 /FPS 30 /Title (The Beam Has a Budget) >> animation
+(gallery/physics/studio.ps) run
+/fleet {
+  156 183 translate kestrel
+  .74 vx.power
+  /extra 1 4.3 vx.cue 5.7 9 vx.cue sub 20 mul round cvi def
+  0 1 extra 1 sub {
+    /slot exch def gsave slot 137 mul rotate 0 116 translate
+    18 5 poly 11 5 poly -21 0 21 0 vx.line
+    grestore
+  } for
+} def
+/base << /Size [312 366] /Budget 2280 /Hz 52 /Jitter 0 /Turn .12 /Width 1.43 /Shutter .015 >> def
+/clockList /console base /fleet load 10 vx.schedule def
+/readout { mint 1 Period div num 20 121 36 label (Hz) 155 36 fig } def
+/scene {
+  night (The beam has a budget) head
+  (The ship never changes. Each new beacon costs drawing time.) tag ruler
+  /opts base 30 dict copy def opts /Time now put
+  gsave 8 110 translate
+    /mono opts /fleet load vx.render
+    opts /Plan clockList put opts /Meter /readout load put
+    316 0 translate /console opts /fleet load vx.render
+    opts /Slow .093 put opts /Tail .82 put opts /History 16 put
+    316 0 translate /console opts /fleet load vx.render
+  grestore
+  paper (01    Artistic) 19 38 492 label (02    Timed) 19 355 492 label (03    Timed + afterglow) 19 670 492 label
+  muted (Uniform attenuation) 38 79 fig (Short persistence) 355 79 fig (Long persistence) 670 79 fig
+  .14 .22 .23 setrgbcolor 32 48 896 3 rectfill
+  mint 32 48 now 89.6 mul 3 rectfill
+} def

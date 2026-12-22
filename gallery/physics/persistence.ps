@@ -1,0 +1,42 @@
+%!PS
+<< /Size [960 640] /Duration 9 /FPS 30 /Title (Phosphor Persistence Laboratory) >> animation
+(gallery/physics/studio.ps) run
+/pattern {
+  /a vx.time 240 mul def
+  gsave 154 249 translate
+    .84 vx.power a neg rotate 0 0 0 95 vx.line
+    0 96 3.9 vx.dwell grestore
+  a 360 div dup floor sub .47 lt {
+    gsave 154 249 translate 36 6 poly grestore
+  } if
+  2 vx.power 154 249 .9 vx.dwell
+  gsave a .63 mul sin 111 mul 154 add a 1.08 mul cos abs 44 mul 105 add translate
+    .94 vx.power 11 4 poly grestore
+  1.2 vx.power 64 5 {
+    /u exch def u 244 mul 34 add u 1080 mul a 3 mul add sin 18 mul 54 add
+  } vx.wave
+} def
+/scene {
+  night (Phosphor persistence) head
+  (The hexagon switches off in one sweep. Watch how long its glow remains.) tag ruler
+  0 1 2 {
+    /slot exch def /tau [.008 .048 .21] slot get def
+    /share [0 .61 .91] slot get def
+    gsave slot 316 mul 9 add 0 translate
+      paper [(8 ms) (48 ms) (210 ms)] slot get 20 28 490 label
+      muted [(Fast) (Mixed) (Long)] slot get 214 491 fig
+      gsave 0 105 translate
+        /bench << /Size [310 374] /Time now /Hz 42 /Shutter .021 /Width 1.77
+          /Fast .008 /Slow tau /Tail share /History [4 11 38] slot get /Exposure 2 >> /pattern load vx.render
+      grestore
+      .19 .25 .28 setrgbcolor .9 setlinewidth 28 43 280 43 pen 28 43 28 94 pen
+      mint 1.7 setlinewidth newpath
+      0 1 130 {
+        /k exch def /u k 130 div .5 mul def
+        k 1.94 mul 28 add 2.71828 u neg .008 div exp 1 share sub mul
+        2.71828 u neg tau div exp share mul add 49 mul 43 add
+        k 0 eq { moveto } { lineto } ifelse
+      } for stroke muted (0) 24 21 fig (500 ms) 227 21 fig
+    grestore
+  } for
+} def

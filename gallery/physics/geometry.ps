@@ -1,0 +1,44 @@
+%!PS
+<< /Size [960 640] /Duration 12 /FPS 30 /Title (The Geometry of Light) >> animation
+(gallery/physics/studio.ps) run
+% Two counter-rotating square belts, joined as an antiprism.
+/vertex {
+  /i exch def /a i 90 mul tilt add def
+  /x a cos r mul def /y a sin r mul def
+  /z i dup floor eq { r .63 mul } { r -.63 mul } ifelse def
+  /d 830 830 y bank sin mul z bank cos mul add sub div def
+  x d mul y bank cos mul z bank sin mul sub d mul
+} def
+/lantern {
+  /ph vx.time 30 mul def /tilt ph 2 mul def /bank ph sin 58 mul 21 add def
+  480 320 translate ph .53 mul rotate 1 ph .53 mul sin abs .18 mul sub dup scale
+  0 1 2 {
+    /j exch def /r 181 j 48 mul sub def
+    [1 2 3] j get vx.color .28 j .07 mul add vx.power
+    0 1 3 {
+      /n exch def n vertex moveto n .5 add vertex lineto n 1 add vertex lineto vx.path
+      n vertex moveto n 1 add vertex lineto vx.path
+      n .5 add vertex moveto n 1.5 add vertex lineto vx.path
+      n vertex j 1 eq { 3.4 } { 1.6 } ifelse vx.dwell
+    } for
+  } for
+  3 vx.color .41 vx.power
+  224 6 {
+    /a exch 360 mul def
+    a 3 mul ph add sin 92 mul a 4 mul ph sub sin 89 mul
+  } vx.wave
+  1 vx.color .48 vx.power
+  2 {
+    336 13 {
+      /a exch 360 mul def
+      /amp ph 2 mul cos 42 mul 104 add def
+      a cos 190 mul a 7 mul ph sub cos amp mul add 1.12 mul
+      a sin 190 mul a 7 mul ph sub sin amp mul sub .8 mul
+    } vx.wave
+    5 vx.color 9 rotate
+  } repeat
+} def
+/scene {
+  /prism << /Time now /Budget 44000 /Fast .009 /Tail .18 /Slow .043
+    /Width 1.44 /Exposure 1.75 /Turn .09 /Jitter .11 >> /lantern load vx.render
+} def

@@ -1,5 +1,90 @@
 [
   {
+    "id":"museum", "title":"Vector Display Museum", "profile":"Historical profiles", "author":"ArtColony",
+    "description":"Follow a planet through four generations of vector hardware. Two instruments interrupt the tour with a knotted green signal and a radar echo that fades from blue to gold. All six meet in the final three seconds.",
+    "source":"gallery/physics/museum.ps", "image":"museum-poster.png", "video":"museum.mp4",
+    "poster":16.23, "duration":18, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"profiles":["console","arcade","prism","bench","radar","terminal"],"secondsPerStudy":2.5}
+  },
+  {
+    "id":"geometry", "title":"The Geometry of Light", "profile":"Colour vector", "author":"ArtColony",
+    "description":"Three wireframe lanterns turn inside a pair of looping ribbons. Look for the tiny flashes where the beam pauses on a vertex.",
+    "source":"gallery/physics/geometry.ps", "image":"geometry-poster.png", "video":"geometry.mp4",
+    "poster":1.53, "duration":12, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":57,"budget":44000,"tail":0.18}
+  },
+  {
+    "id":"dwell", "title":"Beam Dwell Laboratory", "profile":"Beam energy", "author":"ArtColony",
+    "description":"Watch a spot slow down at the centre of the bottom line. Above it, the left bank changes speed and the right bank repeats its path. Both deliver more energy to the glass.",
+    "source":"gallery/physics/dwell.ps", "image":"dwell-poster.png", "video":"dwell.mp4",
+    "poster":1.76, "duration":9, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":50,"budget":8200,"speed":[0.36,1,3.2]}
+  },
+  {
+    "id":"persistence", "title":"Phosphor Persistence Laboratory", "profile":"Decay", "author":"ArtColony",
+    "description":"The same sweep visits three screens. Look for the vanished hexagon on the right. The curves underneath show the remaining excitation after one hit.",
+    "source":"gallery/physics/persistence.ps", "image":"persistence-poster.png", "video":"persistence.mp4",
+    "poster":2.4, "duration":9, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":42,"tauMs":[8,48,210],"tail":[0,0.61,0.91]}
+  },
+  {
+    "id":"retrace", "title":"Retrace and Blanking", "profile":"Beam control", "author":"ArtColony",
+    "description":"The beam has to travel between the letters. A leaky switch reveals its route in the middle screen. Follow the faint diagonals as the order changes.",
+    "source":"gallery/physics/retrace.ps", "image":"retrace-poster.png", "video":"retrace.mp4",
+    "poster":3.63, "duration":9, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"retrace":[0,0.24,0.012],"settle":[0,0,4]}
+  },
+  {
+    "id":"deflection", "title":"Deflection Dynamics", "profile":"Settling", "author":"ArtColony",
+    "description":"At a sharp turn the beam can overshoot and ring. The middle screen magnifies this effect. The graph follows the horizontal error as the circuit settles.",
+    "source":"gallery/physics/deflection.ps", "image":"deflection-poster.png", "video":"deflection.mp4",
+    "poster":1.9, "duration":9, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"ring":[0,5.2,0.66],"recovery":10}
+  },
+  {
+    "id":"camera", "title":"Through the Camera Lens", "profile":"Camera timing", "author":"ArtColony",
+    "description":"Four virtual cameras film a single spinning target. Compare the missing edges in the top row with the longer exposures below. Quarter-speed replay preserves every 120 fps sample.",
+    "source":"gallery/physics/camera.ps", "image":"camera-poster.png", "video":"camera.mp4",
+    "poster":4.17, "duration":10, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":54,"fps":[24,30,60,120],"shutterMs":[2,8]}
+  },
+  {
+    "id":"budget", "title":"The Beam Has a Budget", "profile":"Controlled experiment", "author":"ArtColony",
+    "description":"Keep your eye on the ship. Its position, power and outline never change. The left screen uses the original dimming rule. The other two give every new beacon time on the beam.",
+    "source":"gallery/physics/budget.ps", "image":"budget-poster.png", "video":"budget.mp4",
+    "poster":5.1, "duration":10, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":52,"budget":2280,"shutterMs":15}
+  },
+  {
+    "id":"arcade", "title":"The Overloaded Vector Arcade", "profile":"Monochrome arcade", "author":"ArtColony",
+    "description":"Kestrel threads a closing ring of debris. Watch the refresh rate fall as rocks, patrol ships and a rotating wire cage compete with the pilot for drawing time.",
+    "source":"gallery/physics/arcade.ps", "image":"arcade-poster.png", "video":"arcade.mp4",
+    "poster":8.63, "duration":12, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":54,"budget":9250,"shutterMs":18}
+  },
+  {
+    "id":"scope", "title":"Analog Oscilloscope", "profile":"Scientific instrumentation", "author":"ArtColony",
+    "description":"Ten signals cross a laboratory graticule. Compare the faint risers of the square wave with its bright plateaus, then catch a single pulse in slow motion at twelve seconds.",
+    "source":"gallery/physics/scope.ps", "image":"scope-poster.png", "video":"scope.mp4",
+    "poster":6.47, "duration":15, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":62,"grid":57,"samplesPerTrace":288}
+  },
+  {
+    "id":"type", "title":"Vector Typography", "profile":"Relay Nine", "author":"ArtColony",
+    "description":"A terminal types a command, an arcade ranks its pilots and a flight panel clears a landing. A stroke test and a title sequence show how the beam writes each letter.",
+    "source":"gallery/physics/type.ps", "image":"type-poster.png", "video":"type.mp4",
+    "poster":4.05, "duration":12, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"budget":34000,"ignition":1.6,"extinction":0.28}
+  },
+  {
+    "id":"synth", "title":"The Vector Synthesizer", "profile":"Agora", "author":"ArtColony",
+    "description":"The bass of Night Bus opens the orange ring. Three independent beams trace a moving chord, a modulated wave and sixteen frequency bands taken from the original score.",
+    "source":"gallery/physics/synth.ps", "image":"synth-poster.png", "video":"synth.mp4",
+    "poster":4.03, "duration":12, "fps":30, "size":[960,640], "seed":71,
+    "parameters":{"hz":[53,67,41],"bpm":120,"bands":16,"rate":48000},
+    "audio":{"source":"gallery/audio/synth.py","license":"Original ArtColony score, license pending"}
+  },
+  {
     "id":"first-light", "title":"First Light", "profile":"Mono CRT", "author":"ArtColony",
     "description":"Vesper 7 crosses into daylight. Follow the curve of its orbit past the twin collectors to the bright rim of a distant world.",
     "source":"gallery/static/first-light.ps", "image":"first-light.png", "size":[1200,800], "seed":71, "parameters":{"stars":115,"width":1.23,"exposure":1.16}

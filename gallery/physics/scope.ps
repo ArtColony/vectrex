@@ -1,0 +1,62 @@
+%!PS
+<< /Size [960 640] /Duration 15 /FPS 30 /Title (Analog Oscilloscope) >> animation
+(gallery/physics/studio.ps) run
+/waves [(SINE) (SQUARE) (TRIANGLE) (SAWTOOTH) (X-Y) (AM) (FM) (FREE RUN) (SINGLE SHOT    /    0.1x) (DAMPED)] def
+/knob {
+  gsave translate /angle exch def
+    .03 .045 .047 setrgbcolor 0 -4 44 0 360 arc fill
+    muted .9 setlinewidth
+    gsave -133 rotate 0 1 20 { pop 0 49 0 55 pen 13.3 rotate } for grestore
+    angle rotate
+    .47 .5 .47 setrgbcolor 0 0 42 0 360 arc fill
+    .13 .16 .16 setrgbcolor 0 0 40 0 360 arc fill
+    muted gsave 52 { 0 36 0 39 pen 6.923 rotate } repeat grestore
+    .2 .23 .23 setrgbcolor 0 0 33 0 360 arc fill
+    3 setlinewidth paper 0 18 0 38 pen
+  grestore
+} def
+/chan {
+  /t vx.time def /kind t 1.5 div floor 0 max cvi 9 min def
+  /gain t 138 mul sin .49 mul 1.12 add def gain vx.power
+  358 285 translate
+  kind 4 eq {
+    320 11 {
+      /a exch 360 mul def a 3 mul t 67 mul add sin 255 mul a 2 mul sin 201 mul
+    } vx.sweep
+  } {
+    /advance kind 7 eq { t 570 mul sin 90 mul t 580 mul add } { t 108 mul sin 8 mul } ifelse def
+    kind 8 ne t 12.36 ge t 12.38 lt and or {
+      kind 8 eq { 2.6 vx.power } if
+      288 5.5 {
+        /u exch def /a u 1080 mul advance add def
+        u 634 mul 317 sub
+        [ { a sin }
+          { a sin 42 mul -1 max 1 min }
+          { a 360 div dup floor sub .5 sub abs 4 mul 1 sub }
+          { a 360 div dup floor sub 2 mul 1 sub }
+          {}
+          { a 6 mul sin a .56 mul t 255 mul sub sin .41 mul .61 add mul }
+          { a 5 mul a t 184 mul add sin 201 mul add sin }
+          { a sin }
+          { u .21 lt { 0 } { u .21 sub dup 2900 mul cos exch -6 mul 2.71828 exch exp mul } ifelse }
+          { a 4 mul sin 2.71828 u -3 mul exp mul t 480 mul sin .28 mul 1.2 add mul }
+        ] kind get exec 143 mul
+      } vx.sweep
+    } if
+  } ifelse
+} def
+/scene {
+  night
+  /modeNo now 1.5 div floor cvi 9 min def
+  .088 .115 .12 setrgbcolor 739 30 197 576 rectfill
+  gsave 12 32 translate /bench << /Size [716 570] /Time modeNo 8 eq { now 12 sub .1 mul 12.33 add } { now } ifelse /Grid 57 /Budget 4200
+    /Width 2.05 /Ring .037 /Exposure 2 /Black [.09 .19 .17]
+    /Slow .082 /History 10 /Tail modeNo 4 eq { .14 } { .31 } ifelse >> /chan load vx.render grestore
+  paper (VX  /  42) 20 794 564 label
+  muted (INTENSITY) 798 497 fig now 138 mul sin -76 mul 837 416 knob
+  muted (TIME / DIV) 798 321 fig modeNo 4 eq { 123 } { 27 } ifelse 837 242 knob
+  gold modeNo 4 eq { (X-Y) } { (0.5 ms) } ifelse 810 165 fig
+  modeNo 7 eq modeNo 8 eq now 12.40 sub abs .092 gt and or { muted } { mint } ifelse
+  788 102 6 0 360 arc fill (TRIGGER) 807 96 fig
+  paper waves modeNo get 17 60 24 label muted (CH 1    /    1 V PER DIV) 504 25 fig
+} def

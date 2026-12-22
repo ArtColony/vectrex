@@ -16,7 +16,7 @@ for key in sys.argv[1:] or items:
         options = []
         if "audio" in item:
             subprocess.run([sys.executable, item["audio"]["source"]], check=True)
-            options = ["--signals", "build/garden.csv", "--audio", "build/garden.wav"]
+            options = ["--signals", f"build/{key}.csv", "--audio", f"build/{key}.wav"]
         # stdin keeps (lib/...) run relative to this checkout.
         subprocess.run([".tools/bin/psanim", "render", "-", "-q", *options,
                         "-o", out / item["video"], "--poster", image, "--poster-at",

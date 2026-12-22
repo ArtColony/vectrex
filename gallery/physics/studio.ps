@@ -1,0 +1,47 @@
+% Outside the tube, white instrument engraving and sea-green figures.
+(lib/vectrex.ps) run
+/night { .022 .036 .045 setrgbcolor 0 0 960 640 rectfill } def
+/paper { .85 .89 .87 setrgbcolor } def
+/muted { .55 .64 .65 setrgbcolor } def
+/mint { .41 .93 .78 setrgbcolor } def
+/gold { .99 .72 .38 setrgbcolor } def
+/pen { newpath 4 2 roll moveto lineto stroke } def
+/label { 3 -1 roll /Helvetica findfont exch scalefont setfont moveto show } def
+/head { paper 24 32 586 label } def
+/tag { muted 15 32 556 label } def
+/fig { 14 3 1 roll label } def
+/num { round cvi 12 string cvs } def
+/ruler { .16 .23 .24 setrgbcolor .8 setlinewidth 32 535 928 535 pen } def
+/ring { newpath 0 0 3 -1 roll 0 360 arc vx.path } def
+/poly {
+  6 dict begin /sides exch def /radius exch def newpath
+    0 radius moveto 1 1 sides 1 sub {
+      360 mul sides div dup sin radius mul exch cos radius mul lineto
+    } for closepath vx.path
+  end
+} def
+% Kestrel, a folded lifting body with split main engines.
+/kestrel {
+  gsave 1.18 vx.power
+  0 43 moveto -11 10 lineto -37 -21 lineto -12 -15 lineto
+  0 -25 lineto 12 -15 lineto 37 -21 lineto 11 10 lineto closepath vx.path
+  .76 vx.power
+  0 26 moveto -7 2 lineto 0 -6 lineto 7 2 lineto closepath vx.path
+  2 {
+    11 10 moveto 8 -11 lineto 23 -15 lineto vx.path
+    9 -17 moveto 12 -24 lineto 20 -24 lineto 19 -17 lineto vx.path
+    27 -10 27 4 vx.line 27 4 .47 vx.dwell
+    -1 1 scale
+  } repeat
+  grestore
+} def
+/triplet {
+  /exhibit exch def
+  0 1 2 {
+    /lane exch def
+    gsave lane 316 mul 9 add 0 translate
+      paper [(Ideal) (Exaggerated) (Instrument)] lane get 19 38 490 label
+      gsave 0 108 translate exhibit grestore
+    grestore
+  } for
+} def

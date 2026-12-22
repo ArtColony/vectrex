@@ -1,0 +1,105 @@
+%!PS
+<< /Size [960 640] /Duration 18 /FPS 30 /Title (Vector Display Museum) >> animation
+(gallery/physics/studio.ps) run
+/sets [/console /arcade /prism /bench /radar /terminal] def
+/titles [(Home console) (Monochrome arcade) (Colour arcade) (Laboratory scope) (Radar) (Graphics terminal)] def
+/subtitles [(Timer-driven vectors) (Speed compensation) (RGB deflection monitor) (Continuous X-Y input) (Two-colour afterglow) (Refreshed display list)] def
+/times [(50 Hz) (54 Hz) (57 Hz) (62 Hz) (20 rpm) (60 Hz)] def
+/echo {
+  /az vx.time -120 mul def
+  gsave 359 278 translate
+  vx.oldest {
+    gsave .18 .18 .105 setrgbcolor 1 setlinewidth
+      1 1 4 { 52 mul newpath 0 0 3 -1 roll 0 360 arc stroke } for
+      .26 .26 .18 setrgbcolor 72 { 0 220 0 226 pen 5 rotate } repeat
+      -212 0 212 0 pen 0 -212 0 212 pen
+    grestore
+  } if
+  gsave az rotate
+    .34 vx.power 0 0 0 212 vx.line
+    1.36 vx.power 1 1 4 { 52 mul 0 exch .91 vx.dwell } for
+    % Returns are local to each bearing, including weak ground clutter.
+    /speck { rand 2147483647 div } def
+    az 30 mul abs cvi srand
+    .47 vx.power 15 { speck 6 mul 3 sub speck 197 mul 8 add .9 vx.dwell } repeat
+    [[25 100 25] [71 143 13] [134 81 16] [194 169 22] [252 111 16] [318 132 19]] {
+      aload pop /spanA exch def /rangeA exch def /heading exch def
+      /delta az heading add cos spanA cos sub 1 spanA cos sub div def
+      delta 0 gt {
+        2.1 vx.power
+        12 {
+          speck 9 mul 4.5 sub rangeA speck .5 sub spanA mul add
+          az 7 mul sin 7 mul add
+          speck 2.8 mul delta mul .41 add vx.dwell
+        } repeat
+      } if
+    } forall
+  grestore grestore
+} def
+/atlas {
+  /spin vx.time 48 mul def
+  guest 4 eq { echo } {
+    359 278 translate
+    guest 3 eq {
+      1.02 vx.power 384 9 {
+        /a exch 360 mul def a 3 mul spin add sin 240 mul a 2 mul sin 184 mul
+      } vx.sweep
+    } {
+      gsave
+      18 rotate
+      1 vx.channels mod vx.color
+      .8 vx.power 126 ring
+      .4 vx.power
+      0 1 5 {
+        /k exch def gsave k 30 mul spin add sin .01 add 1 scale 126 ring grestore
+      } for
+      5 vx.channels mod vx.color
+      -3 1 3 {
+        /k exch def gsave 0 k 29 mul translate 1 .23 scale
+        126 dup mul k 29 mul dup mul sub sqrt ring grestore
+      } for
+      3 vx.channels mod vx.color .72 vx.power
+      0 1 2 {
+        /k exch def gsave -44 k 29 mul add rotate
+        gsave 1 .36 scale 225 k 14 mul add ring grestore
+        /a spin k 120 mul add def
+        a cos a sin .36 mul 225 k 14 mul add dup 3 1 roll mul 3 1 roll mul exch translate
+        1.4 vx.power 0 0 2.1 vx.dwell .74 vx.power grestore
+      } for
+      grestore
+      0 vx.color .56 vx.power
+      4 { -66 0 translate 0 212 0 231 vx.line 66 0 translate 90 rotate } repeat
+      guest 0 eq { -116 -223 18 (ATLAS    /    01) vx.text } if
+      guest 1 eq { -267 194 22 (08300) vx.text } if
+      guest 2 eq { 2 vx.color -294 192 25 (ORBIS) vx.text } if
+      guest 5 eq {
+        -290 192 15 (SYS  06) vx.text 160 192 15 (RA  12.8) vx.text
+        -290 -206 15 (> STAR MAP) vx.text 160 -206 15 (DEC  15.3) vx.text
+      } if
+    } ifelse
+  } ifelse
+} def
+/tube {
+  sets guest get << /Time now /Size [718 556] /Grid guest 3 eq { 56 } { 0 } ifelse
+    /Budget 21800 /Width [1.55 1.24 1.65 2.1 2 1.31] guest get
+    /Exposure [1.59 1.36 1.82 1.57 2.37 1.64] guest get >> /atlas load vx.render
+} def
+/scene {
+  night
+  now 15 lt {
+    /guest now 2.5 div floor cvi def
+    gsave 121 69 translate tube grestore
+    mint guest 1 add num 22 43 37 label
+    paper titles guest get 22 104 37 label muted subtitles guest get 518 39 fig
+    mint times guest get 858 39 fig
+  } {
+    paper (Vector Display Museum) 25 29 590 label
+    muted (ARTCOLONY   /   PSCATLABS) 704 593 fig
+    0 1 5 {
+      /guest exch def
+      gsave guest 3 mod 312 mul 18 add 5 guest sub 3 idiv 277 mul 54 add translate
+      gsave .42 dup scale tube grestore
+      muted titles guest get 32 -15 fig grestore
+    } for
+  } ifelse
+} def

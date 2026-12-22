@@ -1,0 +1,60 @@
+%!PS
+<< /Size [960 640] /Duration 9 /FPS 30 /Title (Beam Dwell Laboratory) >> animation
+(gallery/physics/studio.ps) run
+/drive { 360 mul cos .79 mul 1 add } def
+/current { dup .16 lt exch .92 gt or { .17 } { .72 } ifelse } def
+/laboratory {
+  /t vx.time def /phase t 3 div dup floor sub def
+  /amount phase 7.2 mul .04 add def
+  .92 vx.power 76 363 amount vx.dwell
+  gsave 194 362 translate 53 5 poly grestore
+  .39 vx.power
+  gsave 366 364 translate 4 { -56 0 56 0 vx.line 45 rotate } repeat grestore
+  gsave 556 364 translate 7 { -61 0 61 0 vx.line 25.714 rotate } repeat grestore
+  .63 vx.power
+  0 1 2 {
+    /k exch def [.36 1 3.2] k get vx.speed
+    58 244 k 35 mul sub 365 244 k 35 mul sub vx.line
+  } for
+  1 vx.speed .29 vx.power
+  1 1 3 { /k exch def k { 413 k 35 mul 139 add 598 k 35 mul 139 add vx.line } repeat } for
+  % Normalized time -> integrated velocity -> position.
+  /pos { dup 360 mul sin .79 mul 6.283185 div add 517 mul 68 add } def
+  .53 vx.power
+  0 1 47 {
+    /k exch def k .5 add 48 div drive vx.speed
+    k 48 div pos 75 k 1 add 48 div pos 75 vx.line
+  } for
+  1 vx.speed phase current 1.8 mul vx.power phase pos 75 6 vx.dwell
+} def
+/graph {
+  /q now 3 div dup floor sub def
+  /joules 0 def
+  0 1 2 {
+    /lane exch def /base 375 lane 139 mul sub def
+    .16 .23 .24 setrgbcolor .75 setlinewidth
+    0 1 4 { 54 mul 698 add dup base exch base 78 add pen } for
+    698 base 914 base pen
+    lane 1 eq { gold } { mint } ifelse 1.6 setlinewidth newpath
+    0 1 100 {
+      /k exch def /u k .01 mul def
+      /joules joules .953 mul u current u drive div add def
+      u 216 mul 698 add base lane 0 eq { u drive 40 mul } {
+        lane 1 eq { u current 78 mul } { joules 1.48 mul } ifelse
+      } ifelse add k 0 eq { moveto } { lineto } ifelse
+    } for stroke
+    paper q 216 mul 698 add dup base exch base 78 add pen
+    [(VELOCITY) (CURRENT) (EXCITATION)] lane get 698 base 88 add fig
+  } for
+} def
+/scene {
+  night (Beam dwell laboratory) head
+  (Power stays fixed across each bank. Follow the moving point as it slows down.) tag ruler
+  gsave 10 26 translate
+  /console << /Size [650 492] /Time now /Budget 8200 /Turn now 120 mul sin 2 mul 2.1 add
+    /Flight 0 /Exposure 1.17 /Width 1.82 >> /laboratory load vx.render grestore
+  muted (HOLD) 71 455 fig (TURN) 191 455 fig (4 PASSES) 335 455 fig (7 PASSES) 503 455 fig
+  (SLOW  /  NORMAL  /  FAST) 101 300 fig (3  /  2  /  1  PASSES) 434 300 fig
+  (FAST) 94 154 fig (SLOW) 313 154 fig (FAST) 517 154 fig
+  graph muted (Modulation period    3 s) 698 48 fig
+} def

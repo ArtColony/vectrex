@@ -1,0 +1,30 @@
+%!PS
+<< /Size [960 640] /Duration 9 /FPS 30 /Title (Deflection Dynamics) >> animation
+(gallery/physics/studio.ps) run
+/command {
+  /shift vx.time 113 mul sin 14 mul def
+  30 292 moveto 92 292 lineto 92 210 lineto 194 210 lineto
+  194 292 lineto 280 292 lineto vx.path
+  .8 vx.power 30 156 moveto 0 1 7 { /k exch def k 33 mul 40 add 135 k 2 mod 52 mul add shift add lineto } for vx.path
+  1.15 vx.power 192 2.7 {
+    /u exch def u 249 mul 31 add u 5400 mul shift 8 mul add sin 10 mul 65 add
+  } vx.wave
+} def
+/scene {
+  night (Deflection dynamics) head
+  (The deflection circuit takes time to settle. Look for a hook where a vertical step begins.) tag ruler
+  {
+    /bench << /Mode [/Ideal /Physical /Physical] lane get /Size [310 366]
+      /Time now /Budget 6600 /Width 1.65 /Ring [0 5.2 .66] lane get
+      /Recovery 10 /Vertical 1.4 /Edge [0 1 .18] lane get /Settle [0 2.5 5] lane get
+      /Turn 0 /Jitter [0 .31 .13] lane get /Grid 38 >> /command load vx.render
+  } triplet
+  muted (Horizontal response after a turn) 40 81 fig
+  paper (Command) 40 47 fig mint (Beam) 141 47 fig
+  gsave 333 61 translate
+  .9 setlinewidth paper -28 0 572 0 pen
+  1.8 setlinewidth mint newpath
+  VX begin 0 1 240 { /k exch def k 2.37 mul k 40 div vx.response 52 mul k 0 eq { moveto } { lineto } ifelse } for stroke
+  gold now 180 mul cos 1 add 3 mul dup 94.8 mul exch vx.response 52 mul 3 0 360 arc fill end
+  grestore
+} def

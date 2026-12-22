@@ -1,0 +1,34 @@
+%!PS
+<< /Size [960 640] /Duration 10 /FPS 30 /Title (Through the Camera Lens) >> animation
+(gallery/physics/studio.ps) run
+/chart {
+  110 100 translate vx.time 46 mul rotate
+  .72 vx.power 82 8 poly
+  1.12 vx.power
+  4 {
+    0 75 moveto 49 -30 lineto -49 -30 lineto closepath vx.path
+    0 75 2 vx.dwell 90 rotate
+  } repeat
+  1.5 vx.power 28 6 poly
+} def
+/scene {
+  night (Through the camera lens) head
+  (One 54 Hz display. Four cameras. Slowed to one quarter speed to show every sample.) tag ruler
+  /play now .25 mul def
+  0 1 3 {
+    /lane exch def /rate [24 30 60 120] lane get def
+    /t play rate mul .000001 add floor rate div def
+    gsave lane 230 mul 24 add 0 translate
+    paper rate num 21 76 496 label muted (fps) 118 496 fig
+    0 1 1 {
+      /row exch def
+      gsave 0 273 row 204 mul sub translate
+      /console << /Time t /Size [220 200] /Budget 3120 /Hz 54 /Fast .003 /Slow .019 /Tail .095
+        /Shutter [.002 .008] row get /Exposure 1.84 /Width 1.47 /Flight 0 /History 4 >> /chart load vx.render
+      grestore
+    } for
+    muted (Frame) 52 48 fig mint t rate mul num 18 113 48 label
+    grestore
+  } for
+  paper (2 ms) 31 465 fig (8 ms) 31 261 fig
+} def

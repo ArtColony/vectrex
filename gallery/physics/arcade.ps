@@ -1,0 +1,72 @@
+%!PS
+<< /Size [960 640] /Duration 12 /FPS 30 /Title (The Overloaded Vector Arcade) >> animation
+(gallery/physics/studio.ps) run
+/rock {
+  /theta exch def
+  gsave theta rotate newpath
+    0 1 10 { /a exch 360 11 div mul def
+      /r a 3 mul theta add sin 5 mul a 5 mul cos 6 mul add 25 add def
+      a cos r mul a sin r mul a 0 eq { moveto } { lineto } ifelse
+    } for closepath vx.path
+    -14 9 moveto -3 5 lineto -6 -7 lineto 9 -18 lineto vx.path
+  grestore
+} def
+/skirmish {
+  /t vx.time 0 max def
+  /cx t 66 mul sin 163 mul 480 add def /cy t 103 mul cos 37 mul 167 add def
+  gsave cx cy translate t 66 mul cos -18 mul rotate kestrel grestore
+  .54 vx.power
+  1 1 1 6 vx.cue 12 mul cvi {
+    /k exch def gsave
+    k 337 mul t 47 mul add 862 div dup floor sub 862 mul 49 add
+    k 243 mul t 83 mul sub 342 div dup floor sub 342 mul 114 add translate
+    k 19 mul t k 4 mod 10 mul 18 add mul add rock grestore
+  } for
+  1 vx.power
+  1 1 2.3 6.5 vx.cue 5 mul cvi {
+    /k exch def gsave t 87 mul k 76 mul add sin 340 mul 480 add
+    t 102 mul k 162 mul add cos 76 mul 389 add translate
+    -36 0 moveto -13 8 lineto 0 24 lineto 13 8 lineto 36 0 lineto
+      0 -16 lineto closepath vx.path
+    -23 0 23 0 vx.line 0 -3 1.48 vx.dwell grestore
+  } for
+  t 3 gt {
+    /p t 2 mul dup floor sub def
+    1.5 vx.power
+    0 1 3 {
+      /k exch def /u p k add .25 mul def
+      /x t u 2 mul sub 66 mul sin 163 mul 480 add def
+      x cy 40 add 275 u mul add 2.5 vx.dwell
+    } for
+    t 4 gt {
+      /boom t 2 mul floor 2 div 2 sub 66 mul sin 163 mul 480 add def
+      1 p sub 1.1 mul vx.power gsave boom 462 translate
+      13 { 27.69 rotate 0 33 p mul moveto 0 p 23 mul 5 add rlineto vx.path } repeat grestore
+    } if
+  } if
+  t 4.5 gt {
+    .8 vx.power 72 510 16 (K E S T R E L) vx.text
+    730 510 16 (WAVE) vx.text 830 510 21 t num vx.text
+    .62 vx.power 70 52 14 (CORE) vx.text
+    0 1 19 { 11 mul 146 add dup 50 moveto 64 lineto } for vx.path
+  } if
+  .4 vx.power
+  0 1 6 11 vx.cue 29 mul cvi 1 sub {
+    /k exch def gsave 480 287 translate
+    /a k 34 div t .17 mul add dup floor sub 360 mul def
+    a cos 364 mul a sin 173 mul translate a rotate
+    35 6 poly 0 -35 0 35 vx.line grestore
+  } for
+} def
+/meter {
+  muted (VECTORS) 65 579 fig (DISTANCE) 226 579 fig (DRAW   ms) 410 579 fig (BLANK   ms) 577 579 fig (REFRESH   Hz) 751 579 fig
+  paper Vectors num 22 65 548 label Distance num 22 226 548 label
+  Draw 1000 mul num 22 410 548 label Blank 1000 mul num 22 577 548 label
+  gold 1 Period div num 22 751 548 label
+} def
+/settings << /Budget 9250 /Width 1.36 /Shutter .018 /Meter /meter load /Exposure 1.48 >> def
+/clockList /arcade settings /skirmish load 12 vx.schedule def
+/scene {
+  settings /Plan clockList put settings /Time now put
+  /arcade settings /skirmish load vx.render
+} def
